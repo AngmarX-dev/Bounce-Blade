@@ -1,0 +1,232 @@
+[
+  {
+    "id": 1,
+    "name": "First Contact",
+    "maxBounces": 8,
+    "playerSpawn": {
+      "x": 0.13,
+      "y": 0.83
+    },
+    "exit": {
+      "x": 0.88,
+      "y": 0.13
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.78
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 2,
+    "name": "Corner Bounce",
+    "maxBounces": 8,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 3,
+    "name": "Portal Practice",
+    "maxBounces": 8,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.21,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 4,
+    "name": "Neon Lane",
+    "maxBounces": 9,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 5,
+    "name": "Twin Walls",
+    "maxBounces": 9,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.21,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 6,
+    "name": "Aim Training",
+    "maxBounces": 9,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 7,
+    "name": "Clean Shot",
+    "maxBounces": 10,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.21,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 8,
+    "name": "Crossing Lines",
+    "maxBounces": 10,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 9,
+    "name": "Precision Jump",
+    "maxBounces": 10,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.21,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  },
+  {
+    "id": 10,
+    "name": "Neon Gate",
+    "maxBounces": 11,
+    "playerSpawn": {
+      "x": 0.14,
+      "y": 0.8
+    },
+    "exit": {
+      "x": 0.87,
+      "y": 0.18
+    },
+    "switch": {
+      "x": 0.78,
+      "y": 0.75
+    },
+    "enemies": [],
+    "crates": [],
+    "hazards": [],
+    "world": "Neon Grid",
+    "requiresAllTargets": false,
+    "requiresSwitch": false
+  }
+]
