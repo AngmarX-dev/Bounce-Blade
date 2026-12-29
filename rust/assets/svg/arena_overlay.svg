@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7ceeff" stop-opacity=".02"/><stop offset=".5" stop-color="#5ee8ff" stop-opacity=".26"/><stop offset="1" stop-color="#5ee8ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d2943" stop-opacity="0"/><stop offset=".25" stop-color="#0c2d4b" stop-opacity=".2"/><stop offset="1" stop-color="#020914" stop-opacity=".82"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#5cecff" stop-opacity="0"/><stop offset=".5" stop-color="#5cecff" stop-opacity=".1"/><stop offset="1" stop-color="#5cecff" stop-opacity="0"/></linearGradient>
+ <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<!-- distant architecture -->
+<g opacity=".32" fill="#071b31" stroke="#1b617d" stroke-width="2">
+ <path d="M0 300V185h48v-40h64v155h48v-90h52v90h42v-160h70v160h55v-95h44v95h60v-130h68v130h56v-175h80v175h54v-105h55v105h54v-145h76v145h48v-90h64v90h50v-130h64v130h52v-165h70v165h38v420H0Z"/>
+ <path d="M0 270h1280M0 292h1280" fill="none" stroke="#2aa0bf" opacity=".3"/>
+</g>
+<g fill="none" stroke="#38b9d8" stroke-width="2" opacity=".22">
+ <path d="M45 145v-48h18V65h30v80M296 140V85h16V45h26v95M612 126V68h20V30h36v96M1030 142V90h18V53h30v89M1180 145V80h20V44h28v101"/>
+ <path d="M52 175h46M302 164h34M620 150h40M1034 166h42M1185 170h40"/>
+</g>
+<!-- vertical light columns -->
+<g opacity=".35">
+ <path d="M96 0h38v720H96z" fill="url(#beam)"/><path d="M1120 0h42v720h-42z" fill="url(#beam)"/>
+ <path d="M104 0v720M1150 0v720" stroke="#46d8f1" stroke-width="2" opacity=".3"/>
+</g>
+<!-- arena floor depth -->
+<path d="M0 480 210 430h860l210 50v240H0Z" fill="url(#floor)"/>
+<g fill="none" stroke="#2b8cae" opacity=".2">
+ <path d="M0 510h1280M0 555h1280M0 610h1280M0 675h1280" stroke-width="2"/>
+ <path d="M640 430 80 720M640 430 260 720M640 430 440 720M640 430 840 720M640 430 1020 720M640 430 1200 720" stroke-width="1.5"/>
+</g>
+<g fill="none" stroke="#57dff4" opacity=".38">
+ <path d="M0 480 210 430h860l210 50" stroke-width="3"/>
+ <path d="M0 486 210 436h860l210 50" stroke-width="1"/>
+ <path d="M22 512h80m28 0h80m968 0h80" stroke-width="3"/>
+</g>
+<!-- side machinery and bolts -->
+<g fill="#173c57" stroke="#4aa7c2" stroke-width="2" opacity=".48">
+ <path d="M8 330h34v120H8zM1238 330h34v120h-34z"/>
+ <path d="M14 344h22v18H14zM14 372h22v18H14zM14 400h22v18H14zM1244 344h22v18h-22zM1244 372h22v18h-22zM1244 400h22v18h-22z"/>
+</g>
+<g fill="#9cf6ff" opacity=".65"><circle cx="25" cy="354" r="3"/><circle cx="25" cy="382" r="3"/><circle cx="25" cy="410" r="3"/><circle cx="1255" cy="354" r="3"/><circle cx="1255" cy="382" r="3"/><circle cx="1255" cy="410" r="3"/></g>
+<!-- top framing -->
+<g fill="none" stroke="#3aa9c9" opacity=".26">
+ <path d="M0 8h220l18 18h804l18-18h220M0 14h210M1070 14h210" stroke-width="2"/>
+ <path d="M20 20v40M1260 20v40M20 700v-32M1260 700v-32" stroke-width="3"/>
+</g>
+<g fill="#68eaff" opacity=".5"><circle cx="22" cy="22" r="3"/><circle cx="1258" cy="22" r="3"/><circle cx="22" cy="698" r="3"/><circle cx="1258" cy="698" r="3"/></g>
+</svg>
