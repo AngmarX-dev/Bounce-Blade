@@ -149,6 +149,10 @@ The gameplay blade is advanced by an Android-safe **Fhysics** rigid-body adapter
 
 The build includes the original repository-level `Images/` and `SoundTrack/` folders through the Android asset source sets. Do not rename these folders or the filenames referenced by `MainActivity.kt`. The provided `Images/App Icon & Logo/App Icon.png` is copied to generated `mipmap-nodpi/ic_launcher.png` during the Gradle build and is used as the installed app icon.
 
+## Windows crash diagnostics
+
+The Rust desktop build writes `bounce-blade-diagnostics.log` beside the executable. It records startup milestones, audio asset load failures, a five-second runtime heartbeat (screen, level, FPS, and window size), and panic details with a backtrace. If the game exits unexpectedly, attach this log when reporting the issue. If the log was not created, the failure likely occurred before the Rust application entry point (for example, during window or graphics-context initialization).
+
 ## Build & CI
 
 Requires JDK 17. In Android Studio, open the repository and sync Gradle; alternatively, run from the repository root with Gradle 8.9:
