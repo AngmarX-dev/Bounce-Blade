@@ -1,3 +1,6 @@
+#![allow(dead_code)]
+mod level;
+
 use macroquad::prelude::*;
 const BG:Color=Color::new(0.025,0.035,0.075,1.0);
 const CYAN:Color=Color::new(0.20,0.92,1.0,1.0);
@@ -26,6 +29,8 @@ impl Game{
  if self.screen!=Screen::Playing{let(title,sub)=match self.screen{Screen::Paused=>("PAUSED","Tap / P to resume"),Screen::Lost=>("BLADE LOST","Tap / ENTER to retry"),Screen::Won=>("SECTOR CLEARED","Tap / ENTER for next sector"),_=>("","")};draw_rectangle(0.,0.,w,h,Color::new(0.01,0.02,0.05,0.78));center(title,h*0.46,48.,CYAN);center(sub,h*0.55,21.,WHITE);}
  }}
 }
+}
+
 fn center(s:&str,y:f32,size:u16,c:Color){let width=measure_text(s,None,size,1.).width;draw_text(s,screen_width()*0.5-width*0.5,y,size as f32,c);}
 fn button(s:&str,y:f32){let x=screen_width()*0.5-115.;draw_rectangle(x,y-34.,230.,68.,Color::new(0.04,0.25,0.34,0.95));draw_rectangle_lines(x,y-34.,230.,68.,2.,CYAN);center(s,y+9.,28,WHITE);}
 fn conf()->Conf{Conf{window_title:"Bounce Blade: Reforged".into(),window_width:1280,window_height:720,high_dpi:true,sample_count:4,..Default::default()}}
