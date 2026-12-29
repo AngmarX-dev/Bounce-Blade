@@ -41,6 +41,8 @@ struct HazardState {
     kind: String,
     p: Vec2,
     size: Vec2,
+    active: bool,
+    phase: f32,
 }
 
 struct Game {
@@ -64,6 +66,7 @@ struct Game {
     combo: u32,
     trail: Vec<Vec2>,
     time: f32,
+    teleport_cooldown: f32,
 }
 
 impl Game {
@@ -89,6 +92,7 @@ impl Game {
             combo: 0,
             trail: Vec::new(),
             time: 0.0,
+            teleport_cooldown: 0.0,
         }
     }
 
@@ -130,10 +134,13 @@ impl Game {
             self.hazards = level
                 .hazards
                 .iter()
-                .map(|hazard: &Hazard| HazardState {
+                .enumerate()
+                .map(|(index, hazard): (usize, &Hazard)| HazardState {
                     kind: hazard.kind.to_ascii_lowercase(),
                     p: vec2(hazard.x * width, hazard.y * height),
                     size: vec2(hazard.width * width, hazard.height * height),
+                    active: true,
+                    phase: index as f32 * 1.7,
                 })
                 .collect();
             self.level = Some(level);
@@ -208,6 +215,7 @@ impl Game {
 
     fn update(&mut self, dt: f32) {
         self.time += dt;
+        self.teleport_cooldown = (self.teleport_cooldown - dt).max(0.0);
         if self.screen != Screen::Playing {
             return;
         }
@@ -298,8 +306,40 @@ impl Game {
             self.score += 50;
         }
 
+        // Moving hazards oscillate around their authored campaign coordinates.
+        for hazard in self.hazards.iter_mut().filter(|h| h.kind == "moving_hazard" && h.active) {
+            hazard.p.y += (self.time * 1.4 + hazard.phase).cos() * 18.0 * dt;
+        }
+
+        // Power-ups are collected once and reward an extra ricochet.
+        for hazard in self.hazards.iter_mut().filter(|h| h.kind == "power_up" && h.active) {
+            if self.blade.distance(hazard.p) < 30.0 {
+                hazard.active = false;
+                self.bounces_left += 2;
+                self.score += 150;
+                self.combo += 1;
+            }
+        }
+
+        // Teleporters are paired in campaign order. A short lockout prevents
+        // immediate bounce-back when the destination overlaps the entry radius.
+        if self.teleport_cooldown <= 0.0 {
+            if let Some(entry) = self.hazards.iter().position(|h| h.kind == "teleporter" && h.active && self.blade.distance(h.p) < 30.0) {
+                let exits: Vec<usize> = self.hazards.iter().enumerate()
+                    .filter(|(_, h)| h.kind == "teleporter" && h.active)
+                    .map(|(index, _)| index).collect();
+                if exits.len() > 1 {
+                    let next = exits.iter().position(|index| *index == entry).map(|i| (i + 1) % exits.len()).unwrap_or(0);
+                    self.blade = self.hazards[exits[next]].p;
+                    self.velocity = vec2(-self.velocity.x, self.velocity.y);
+                    self.teleport_cooldown = 0.8;
+                    self.trail.clear();
+                }
+            }
+        }
+
         let hazard_hit = self.hazards.iter().any(|hazard| {
-            if hazard.kind == "teleporter" || hazard.kind == "power_up" {
+            if !hazard.active || hazard.kind == "teleporter" || hazard.kind == "power_up" {
                 return false;
             }
             let half = hazard.size * 0.5 + vec2(12.0, 12.0);
@@ -347,8 +387,17 @@ impl Game {
                 draw_circle(56.0, self.shield_y, 27.0, Color::new(0.1, 0.8, 1.0, 0.12));
 
                 for hazard in &self.hazards {
-                    let color = if hazard.kind == "spikes" || hazard.kind == "laser" { RED } else { PINK };
-                    draw_rectangle(hazard.p.x - hazard.size.x * 0.5, hazard.p.y - hazard.size.y * 0.5, hazard.size.x, hazard.size.y.max(5.0), Color::new(color.r, color.g, color.b, 0.45));
+                    if !hazard.active { continue; }
+                    if hazard.kind == "teleporter" {
+                        draw_circle(hazard.p.x, hazard.p.y, 26.0, Color::new(0.65, 0.2, 1.0, 0.16));
+                        draw_circle_lines(hazard.p.x, hazard.p.y, 19.0, 3.0, Color::new(0.75, 0.4, 1.0, 0.9));
+                    } else if hazard.kind == "power_up" {
+                        draw_circle(hazard.p.x, hazard.p.y, 18.0, GOLD);
+                        center("+", hazard.p.y + 8.0, 24.0, BG);
+                    } else {
+                        let color = if hazard.kind == "spikes" || hazard.kind == "laser" { RED } else { PINK };
+                        draw_rectangle(hazard.p.x - hazard.size.x * 0.5, hazard.p.y - hazard.size.y * 0.5, hazard.size.x, hazard.size.y.max(5.0), Color::new(color.r, color.g, color.b, 0.45));
+                    }
                 }
                 for target in self.crates.iter().filter(|target| target.alive) {
                     draw_rectangle(target.p.x - 15.0, target.p.y - 15.0, 30.0, 30.0, GOLD);
