@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 mod level;
+mod audio;
 
 use macroquad::prelude::*;
 const BG:Color=Color::new(0.025,0.035,0.075,1.0);
@@ -34,9 +35,9 @@ impl Game{
 fn center(s:&str,y:f32,size:f32,c:Color){let width=measure_text(s,None,size as u16,1.).width;draw_text(s,screen_width()*0.5-width*0.5,y,size,c);}
 fn button(s:&str,y:f32){let x=screen_width()*0.5-115.;draw_rectangle(x,y-34.,230.,68.,Color::new(0.04,0.25,0.34,0.95));draw_rectangle_lines(x,y-34.,230.,68.,2.,CYAN);center(s,y+9.,28.0,WHITE);}
 fn conf()->Conf{Conf{window_title:"Bounce Blade: Reforged".into(),window_width:1280,window_height:720,high_dpi:true,sample_count:4,..Default::default()}}
-#[macroquad::main(conf)] async fn main(){let mut g=Game::new();loop{let dt=get_frame_time().min(0.033);if is_key_pressed(KeyCode::Escape)||is_key_pressed(KeyCode::P){g.screen=match g.screen{Screen::Playing=>Screen::Paused,Screen::Paused=>Screen::Playing,x=>x};}
- if g.screen==Screen::Menu{let(_,y)=mouse_position();if(is_mouse_button_pressed(MouseButton::Left)&&y>screen_height()*0.58&&y<screen_height()*0.8)||is_key_pressed(KeyCode::Enter)||is_key_pressed(KeyCode::Space){g.start();}}
+#[macroquad::main(conf)] async fn main(){let mut g=Game::new();let sounds=audio::SoundBank::load().await;loop{let dt=get_frame_time().min(0.033);if is_key_pressed(KeyCode::Escape)||is_key_pressed(KeyCode::P){g.screen=match g.screen{Screen::Playing=>Screen::Paused,Screen::Paused=>Screen::Playing,x=>x};}
+ if g.screen==Screen::Menu{let(_,y)=mouse_position();if(is_mouse_button_pressed(MouseButton::Left)&&y>screen_height()*0.58&&y<screen_height()*0.8)||is_key_pressed(KeyCode::Enter)||is_key_pressed(KeyCode::Space){g.start();sounds.play_launch();}}
  else if g.screen==Screen::Paused{if is_mouse_button_pressed(MouseButton::Left){g.screen=Screen::Playing;}}
- else if g.screen==Screen::Lost{if is_mouse_button_pressed(MouseButton::Left)||is_key_pressed(KeyCode::Enter){g.start();}}
- else if g.screen==Screen::Won{if is_mouse_button_pressed(MouseButton::Left)||is_key_pressed(KeyCode::Enter){g.stage+=1;g.start();}}
- else{g.update(dt);}g.draw();next_frame().await;}}
+ else if g.screen==Screen::Lost{if is_mouse_button_pressed(MouseButton::Left)||is_key_pressed(KeyCode::Enter){g.start();sounds.play_launch();}}
+ else if g.screen==Screen::Won{if is_mouse_button_pressed(MouseButton::Left)||is_key_pressed(KeyCode::Enter){g.stage+=1;g.start();sounds.play_launch();}}
+ else{let old_score=g.score;let old_screen=g.screen;g.update(dt);if g.score>old_score{if g.score-old_score>=100{sounds.play_target_hit();}else{sounds.play_ricochet();}}if old_screen==Screen::Playing&&g.screen==Screen::Won{sounds.play_sector_clear();}}g.draw();next_frame().await;}}
