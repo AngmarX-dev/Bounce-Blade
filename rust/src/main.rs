@@ -429,6 +429,12 @@ impl Game {
                 draw_text(&format!("SCORE {:06}", self.score), 28.0, 34.0, 24.0, WHITE);
                 center(&format!("LEVEL {:03}", self.stage), 34.0, 22.0, CYAN);
                 draw_text(&format!("LIVES {}", self.lives), width - 145.0, 34.0, 22.0, PINK);
+                if self.screen == Screen::Playing {
+                    draw_circle(width - 38.0, 38.0, 23.0, Color::new(0.02, 0.18, 0.25, 0.92));
+                    draw_circle_lines(width - 38.0, 38.0, 23.0, 2.0, CYAN);
+                    draw_rectangle(width - 46.0, 27.0, 5.0, 22.0, WHITE);
+                    draw_rectangle(width - 35.0, 27.0, 5.0, 22.0, WHITE);
+                }
                 draw_text(&format!("BOUNCES {}", self.bounces_left), 28.0, height - 48.0, 18.0, GOLD);
                 draw_text(&format!("COMBO x{}", self.combo), 28.0, height - 24.0, 19.0, GOLD);
 
@@ -520,6 +526,12 @@ async fn main() {
                 game.screen = Screen::Menu;
             }
         } else {
+            if game.screen == Screen::Playing && is_mouse_button_pressed(MouseButton::Left) {
+                let (x, y) = mouse_position();
+                if x >= screen_width() - 82.0 && y <= 82.0 {
+                    game.screen = Screen::Paused;
+                }
+            }
             let previous_score = game.score;
             let previous_screen = game.screen;
             game.update(dt);
