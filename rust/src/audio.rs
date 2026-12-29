@@ -8,12 +8,25 @@ pub struct SoundBank {
 }
 
 impl SoundBank {
+    async fn load_one(name: &str, bytes: &[u8]) -> Option<Sound> {
+        match load_sound_from_bytes(bytes).await {
+            Ok(sound) => {
+                crate::diagnostics::log(&format!("audio asset loaded: {name}"));
+                Some(sound)
+            }
+            Err(error) => {
+                crate::diagnostics::log(&format!("audio asset failed: {name}: {error:?}"));
+                None
+            }
+        }
+    }
+
     pub async fn load() -> Self {
         Self {
-            launch: load_sound_from_bytes(include_bytes!("../assets/audio/blade_launch.wav")).await.ok(),
-            ricochet: load_sound_from_bytes(include_bytes!("../assets/audio/ricochet.wav")).await.ok(),
-            target_hit: load_sound_from_bytes(include_bytes!("../assets/audio/target_hit.wav")).await.ok(),
-            sector_clear: load_sound_from_bytes(include_bytes!("../assets/audio/sector_clear.wav")).await.ok(),
+            launch: Self::load_one("blade_launch.wav", include_bytes!("../assets/audio/blade_launch.wav")).await,
+            ricochet: Self::load_one("ricochet.wav", include_bytes!("../assets/audio/ricochet.wav")).await,
+            target_hit: Self::load_one("target_hit.wav", include_bytes!("../assets/audio/target_hit.wav")).await,
+            sector_clear: Self::load_one("sector_clear.wav", include_bytes!("../assets/audio/sector_clear.wav")).await,
         }
     }
 
