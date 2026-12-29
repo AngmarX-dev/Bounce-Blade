@@ -46,6 +46,46 @@ struct HazardState {
     phase: f32,
 }
 
+struct Art {
+    blade: Texture2D,
+    drone: Texture2D,
+    shield: Texture2D,
+    crate: Texture2D,
+    portal: Texture2D,
+    core: Texture2D,
+}
+
+fn load_art() -> Art {
+    let load = |bytes: &[u8]| {
+        let texture = Texture2D::from_file_with_format(bytes, Some(ImageFormat::Png));
+        texture.set_filter(FilterMode::Linear);
+        texture
+    };
+    Art {
+        blade: load(include_bytes!(concat!(env!("OUT_DIR"), "/blade.png"))),
+        drone: load(include_bytes!(concat!(env!("OUT_DIR"), "/drone.png"))),
+        shield: load(include_bytes!(concat!(env!("OUT_DIR"), "/shield.png"))),
+        crate: load(include_bytes!(concat!(env!("OUT_DIR"), "/crate.png"))),
+        portal: load(include_bytes!(concat!(env!("OUT_DIR"), "/portal.png"))),
+        core: load(include_bytes!(concat!(env!("OUT_DIR"), "/core.png"))),
+    }
+}
+
+fn draw_sprite(texture: &Texture2D, center: Vec2, size: Vec2, rotation: f32) {
+    draw_texture_ex(
+        texture,
+        center.x - size.x * 0.5,
+        center.y - size.y * 0.5,
+        WHITE,
+        DrawTextureParams {
+            dest_size: Some(size),
+            rotation,
+            pivot: Some(center),
+            ..Default::default()
+        },
+    );
+}
+
 struct Game {
     screen: Screen,
     campaign: Vec<Level>,
@@ -360,7 +400,7 @@ impl Game {
         }
     }
 
-    fn draw(&self, background: &Texture2D) {
+    fn draw(&self, background: &Texture2D, art: &Art) {
         let width = screen_width();
         let height = screen_height();
         clear_background(BG);
@@ -383,26 +423,29 @@ impl Game {
                 center("100 LEVELS  •  MOUSE / TOUCH / KEYBOARD", height - 42.0, 18.0, GRAY);
             }
             _ => {
-                draw_line(66.0, 34.0, 66.0, height - 34.0, 3.0, Color::new(0.2, 0.7, 0.9, 0.35));
-                draw_rectangle(51.0, self.shield_y - 48.0, 11.0, 96.0, CYAN);
-                draw_circle(56.0, self.shield_y, 27.0, Color::new(0.1, 0.8, 1.0, 0.12));
+                draw_line(66.0, 34.0, 66.0, height - 34.0, 5.0, Color::new(0.10, 0.46, 0.62, 0.32));
+                draw_line(70.0, 34.0, 70.0, height - 34.0, 1.0, Color::new(0.35, 0.88, 1.0, 0.45));
+                draw_ellipse(68.0, self.shield_y + 42.0, 28.0, 8.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.34));
+                draw_circle(68.0, self.shield_y, 44.0, Color::new(0.08, 0.72, 1.0, 0.08));
+                draw_sprite(&art.shield, vec2(68.0, self.shield_y), vec2(58.0, 132.0), 0.0);
 
                 for hazard in &self.hazards {
                     if !hazard.active { continue; }
                     if hazard.kind == "teleporter" {
-                        draw_circle(hazard.p.x, hazard.p.y, 26.0, Color::new(0.65, 0.2, 1.0, 0.16));
-                        draw_circle_lines(hazard.p.x, hazard.p.y, 19.0, 3.0, Color::new(0.75, 0.4, 1.0, 0.9));
+                        draw_circle(hazard.p.x, hazard.p.y, 40.0, Color::new(0.55, 0.18, 1.0, 0.09));
+                        draw_ellipse(hazard.p.x, hazard.p.y + 25.0, 28.0, 7.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.35));
+                        draw_sprite(&art.portal, hazard.p, vec2(66.0, 66.0), self.time * 0.55);
                     } else if hazard.kind == "power_up" {
-                        draw_circle(hazard.p.x, hazard.p.y, 18.0, GOLD);
-                        center("+", hazard.p.y + 8.0, 24.0, BG);
+                        draw_circle(hazard.p.x, hazard.p.y, 32.0, Color::new(1.0, 0.68, 0.16, 0.10));
+                        draw_sprite(&art.core, hazard.p, vec2(48.0, 48.0), self.time * 0.8);
                     } else {
                         let color = if hazard.kind == "spikes" || hazard.kind == "laser" { RED } else { PINK };
                         draw_rectangle(hazard.p.x - hazard.size.x * 0.5, hazard.p.y - hazard.size.y * 0.5, hazard.size.x, hazard.size.y.max(5.0), Color::new(color.r, color.g, color.b, 0.45));
                     }
                 }
                 for target in self.crates.iter().filter(|target| target.alive) {
-                    draw_rectangle(target.p.x - 15.0, target.p.y - 15.0, 30.0, 30.0, GOLD);
-                    draw_rectangle_lines(target.p.x - 15.0, target.p.y - 15.0, 30.0, 30.0, 2.0, WHITE);
+                    draw_ellipse(target.p.x + 3.0, target.p.y + 20.0, 22.0, 7.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.34));
+                    draw_sprite(&art.crate, target.p, vec2(46.0, 46.0), 0.0);
                 }
 
                 draw_circle(self.exit.x, self.exit.y, 30.0, Color::new(0.1, 0.9, 1.0, 0.12));
@@ -413,18 +456,19 @@ impl Game {
                     let alpha = (index as f32 + 1.0) / self.trail.len().max(1) as f32 * 0.28;
                     draw_circle(point.x, point.y, 5.0 + index as f32 * 0.45, Color::new(0.2, 0.85, 1.0, alpha));
                 }
-                draw_circle(self.blade.x, self.blade.y, 23.0, Color::new(0.0, 0.8, 1.0, 0.13));
-                draw_circle(self.blade.x, self.blade.y, 12.0, WHITE);
-                draw_circle(self.blade.x, self.blade.y, 6.0, CYAN);
-                draw_line(self.blade.x - 20.0, self.blade.y + 20.0, self.blade.x + 20.0, self.blade.y - 20.0, 3.0, GOLD);
+                draw_circle(self.blade.x, self.blade.y, 34.0, Color::new(0.05, 0.78, 1.0, 0.10));
+                draw_ellipse(self.blade.x + 4.0, self.blade.y + 18.0, 18.0, 5.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.36));
+                draw_sprite(&art.blade, self.blade, vec2(56.0, 56.0), self.time * 9.0);
 
                 for enemy in self.enemies.iter().filter(|enemy| enemy.alive) {
                     let y = enemy.p.y + (self.time * 1.2 + enemy.phase).sin() * 3.0;
                     let color = if enemy.hp > 1 { PINK } else { GOLD };
-                    draw_circle(enemy.p.x, y, 27.0, Color::new(color.r, color.g, color.b, 0.12));
-                    draw_circle(enemy.p.x, y, 19.0, color);
-                    draw_circle(enemy.p.x - 5.0, y - 4.0, 3.0, BG);
-                    draw_circle(enemy.p.x + 5.0, y - 4.0, 3.0, BG);
+                    draw_circle(enemy.p.x, y, 34.0, Color::new(color.r, color.g, color.b, 0.08));
+                    draw_ellipse(enemy.p.x + 3.0, y + 23.0, 23.0, 7.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.34));
+                    draw_sprite(&art.drone, vec2(enemy.p.x, y), vec2(58.0, 58.0), (self.time * 0.35 + enemy.phase * 0.08).sin() * 0.08);
+                    if enemy.hp > 1 {
+                        draw_circle_lines(enemy.p.x, y, 29.0, 2.0, color);
+                    }
                 }
 
                 draw_text(&format!("SCORE {:06}", self.score), 28.0, 34.0, 24.0, WHITE);
@@ -483,6 +527,8 @@ fn conf() -> Conf {
 async fn main() {
     diagnostics::install_panic_hook();
     diagnostics::log("application entry reached; initializing game state");
+    let art = load_art();
+    diagnostics::log("SVG art textures loaded");
     let mut game = Game::new();
     diagnostics::log(&format!("campaign loaded: {} levels", game.campaign.len()));
     let sounds = audio::SoundBank::load().await;
@@ -581,7 +627,7 @@ async fn main() {
             }
         }
 
-        game.draw(&background);
+        game.draw(&background, &art);
         next_frame().await;
     }
 }
