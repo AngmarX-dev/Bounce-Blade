@@ -31,7 +31,7 @@ impl Game{
 }
 }
 
-fn center(s:&str,y:f32,size:u16,c:Color){let width=measure_text(s,None,size,1.).width;draw_text(s,screen_width()*0.5-width*0.5,y,size as f32,c);}
+fn center(s:&str,y:f32,size:f32,c:Color){let width=measure_text(s,None,size as u16,1.).width;draw_text(s,screen_width()*0.5-width*0.5,y,size,c);}
 fn button(s:&str,y:f32){let x=screen_width()*0.5-115.;draw_rectangle(x,y-34.,230.,68.,Color::new(0.04,0.25,0.34,0.95));draw_rectangle_lines(x,y-34.,230.,68.,2.,CYAN);center(s,y+9.,28,WHITE);}
 fn conf()->Conf{Conf{window_title:"Bounce Blade: Reforged".into(),window_width:1280,window_height:720,high_dpi:true,sample_count:4,..Default::default()}}
 #[macroquad::main(conf)] async fn main(){let mut g=Game::new();loop{let dt=get_frame_time().min(0.033);if is_key_pressed(KeyCode::Escape)||is_key_pressed(KeyCode::P){g.screen=match g.screen{Screen::Playing=>Screen::Paused,Screen::Paused=>Screen::Playing,x=>x};}
