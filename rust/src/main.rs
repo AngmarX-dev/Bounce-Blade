@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+mod diagnostics;
 mod audio;
 mod level;
 
@@ -480,12 +481,37 @@ fn conf() -> Conf {
 
 #[macroquad::main(conf)]
 async fn main() {
+    diagnostics::install_panic_hook();
+    diagnostics::log("application entry reached; initializing game state");
     let mut game = Game::new();
+    diagnostics::log(&format!("campaign loaded: {} levels", game.campaign.len()));
     let sounds = audio::SoundBank::load().await;
+    diagnostics::log("audio initialization completed");
     let background = Texture2D::from_file_with_format(include_bytes!("../assets/art/arena_background.jpg"), Some(ImageFormat::Jpeg));
     background.set_filter(FilterMode::Linear);
+    diagnostics::log(&format!("background texture initialized ({}x{})", background.width(), background.height()));
+    let mut last_heartbeat = std::time::Instant::now();
+    diagnostics::log("entering main event loop");
 
     loop {
+        if last_heartbeat.elapsed() >= std::time::Duration::from_secs(5) {
+            diagnostics::log(&format!(
+                "heartbeat: screen={:?}, level={}, fps={}, size={}x{}",
+                match game.screen {
+                    Screen::Menu => "menu",
+                    Screen::Playing => "playing",
+                    Screen::Paused => "paused",
+                    Screen::Lost => "lost",
+                    Screen::Won => "won",
+                    Screen::CampaignComplete => "campaign_complete",
+                },
+                game.stage,
+                get_fps(),
+                screen_width() as u32,
+                screen_height() as u32
+            ));
+            last_heartbeat = std::time::Instant::now();
+        }
         let dt = get_frame_time().min(0.033);
         if is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::P) {
             game.screen = match game.screen {
