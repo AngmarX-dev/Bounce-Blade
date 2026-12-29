@@ -257,6 +257,7 @@ impl Game {
             }
         }
 
+        let mut enemy_hit = false;
         for enemy in self.enemies.iter_mut().filter(|enemy| enemy.alive) {
             let target = enemy.p + vec2(0.0, (self.time * 1.2 + enemy.phase).sin() * 3.0);
             if self.blade.distance(target) < 32.0 {
@@ -269,20 +270,27 @@ impl Game {
                 self.velocity.x = -self.velocity.x;
                 self.velocity.y += (self.blade.y - target.y) * 1.4;
                 self.blade.x += self.velocity.x.signum() * 8.0;
-                self.spend_bounce();
+                enemy_hit = true;
                 break;
             }
         }
+        if enemy_hit {
+            self.spend_bounce();
+        }
 
+        let mut crate_hit = false;
         for target in self.crates.iter_mut().filter(|target| target.alive) {
             if self.blade.distance(target.p) < 30.0 {
                 target.alive = false;
                 self.score += 75 + self.combo * 4;
                 self.combo += 1;
                 self.velocity.x = -self.velocity.x;
-                self.spend_bounce();
+                crate_hit = true;
                 break;
             }
+        }
+        if crate_hit {
+            self.spend_bounce();
         }
 
         if !self.switch_active && self.blade.distance(self.switch) < 30.0 {
@@ -290,17 +298,17 @@ impl Game {
             self.score += 50;
         }
 
-        for hazard in &self.hazards {
+        let hazard_hit = self.hazards.iter().any(|hazard| {
             if hazard.kind == "teleporter" || hazard.kind == "power_up" {
-                continue;
+                return false;
             }
             let half = hazard.size * 0.5 + vec2(12.0, 12.0);
-            if (self.blade.x - hazard.p.x).abs() < half.x
+            (self.blade.x - hazard.p.x).abs() < half.x
                 && (self.blade.y - hazard.p.y).abs() < half.y
-            {
-                self.lose_life();
-                return;
-            }
+        });
+        if hazard_hit {
+            self.lose_life();
+            return;
         }
 
         if self.exit_is_unlocked() && self.blade.distance(self.exit) < 34.0 {
