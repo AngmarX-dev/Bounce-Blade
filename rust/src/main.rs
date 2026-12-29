@@ -481,8 +481,6 @@ fn conf() -> Conf {
 #[macroquad::main(conf)]
 async fn main() {
     let mut game = Game::new();
-    let smoke_test = std::env::var_os("BOUNCE_BLADE_SMOKE_TEST").is_some();
-    let mut smoke_frames = 0u32;
     let sounds = audio::SoundBank::load().await;
     let background = Texture2D::from_file_with_format(include_bytes!("../assets/art/arena_background.jpg"), Some(ImageFormat::Jpeg));
     background.set_filter(FilterMode::Linear);
@@ -551,11 +549,5 @@ async fn main() {
 
         game.draw(&background);
         next_frame().await;
-        if smoke_test {
-            smoke_frames += 1;
-            if smoke_frames >= 90 {
-                break;
-            }
-        }
     }
 }
