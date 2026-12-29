@@ -6,9 +6,11 @@ on:
   pull_request:
     paths: [ "rust/**", ".github/workflows/rust.yml" ]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   desktop:
-    name: Desktop check
+    name: Linux and Windows checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +26,33 @@ jobs:
       - name: Test game data
         working-directory: rust
         run: cargo test
-      - name: Check Windows
+      - name: Check Windows GNU target
         working-directory: rust
         run: cargo check --target x86_64-pc-windows-gnu
+  windows-release:
+    name: Build Windows desktop executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Build optimized Windows executable
+        working-directory: rust
+        run: cargo build --release
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = "rust/target/release/bounce-blade.exe"
+          if (!(Test-Path $exe) -or (Get-Item $exe).Length -le 0) {
+            throw "Windows release executable was not produced."
+          }
+          Write-Host "Verified $exe ($((Get-Item $exe).Length) bytes)."
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: bounce-blade-windows-x64
+          path: rust/target/release/bounce-blade.exe
+          if-no-files-found: error
+          retention-days: 14
