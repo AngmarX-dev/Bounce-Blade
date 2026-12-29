@@ -22,12 +22,13 @@ cargo run --release
 - Procedural neon arena and blade trail
 - Ricochet blade, shield catches, enemy waves, score, combo and lives
 - Menu, pause, defeat, victory and sector progression
-- Initial Rust level-data model with JSON parsing and validation
-- Regression tests importing the original campaign's first level JSON
+- Serde-based Rust campaign model with normalized-coordinate validation
+- All 100 original campaign levels imported into ten compact JSON chunks
+- Regression test checks every imported level for parsing, ordering and schema validity
 
 ## Migration status
 The rewrite is isolated on `rewrite/rust-cross-platform`. The original Kotlin project remains unchanged.
-The Rust level model follows the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). Only the first source level is mirrored in this branch so far; remaining campaign data and gameplay parity are still in progress.
+The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Gameplay integration and full mechanics parity are still in progress.
 
 ## CI
-GitHub Actions checks Linux and Windows compilation and runs the level-data tests. Android packaging, full campaign migration, custom art and original audio are subsequent milestones.
+GitHub Actions checks Linux and Windows compilation and runs the campaign-data tests. Android packaging, custom art and original audio are subsequent milestones.
