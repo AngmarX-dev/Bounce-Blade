@@ -50,7 +50,7 @@ struct Art {
     blade: Texture2D,
     drone: Texture2D,
     shield: Texture2D,
-    crate: Texture2D,
+    crate_box: Texture2D,
     portal: Texture2D,
     core: Texture2D,
     arena_overlay: Texture2D,
@@ -66,7 +66,7 @@ fn load_art() -> Art {
         blade: load(include_bytes!(concat!(env!("OUT_DIR"), "/blade.png"))),
         drone: load(include_bytes!(concat!(env!("OUT_DIR"), "/drone.png"))),
         shield: load(include_bytes!(concat!(env!("OUT_DIR"), "/shield.png"))),
-        crate: load(include_bytes!(concat!(env!("OUT_DIR"), "/crate.png"))),
+        crate_box: load(include_bytes!(concat!(env!("OUT_DIR"), "/crate.png"))),
         portal: load(include_bytes!(concat!(env!("OUT_DIR"), "/portal.png"))),
         core: load(include_bytes!(concat!(env!("OUT_DIR"), "/core.png"))),
         arena_overlay: load(include_bytes!(concat!(env!("OUT_DIR"), "/arena_overlay.png"))),
@@ -454,7 +454,7 @@ impl Game {
                 }
                 for target in self.crates.iter().filter(|target| target.alive) {
                     draw_ellipse(target.p.x + 3.0, target.p.y + 20.0, 22.0, 7.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.34));
-                    draw_sprite(&art.crate, target.p, vec2(46.0, 46.0), 0.0);
+                    draw_sprite(&art.crate_box, target.p, vec2(46.0, 46.0), 0.0);
                 }
 
                 draw_circle(self.exit.x, self.exit.y, 30.0, Color::new(0.1, 0.9, 1.0, 0.12));
