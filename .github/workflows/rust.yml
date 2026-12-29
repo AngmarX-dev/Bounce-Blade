@@ -29,6 +29,34 @@ jobs:
       - name: Check Windows GNU target
         working-directory: rust
         run: cargo check --target x86_64-pc-windows-gnu
+  android-release:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Android APK with Macroquad toolchain
+        run: |
+          docker pull notfl3/cargo-apk
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}/rust:/root/src" \
+            -w /root/src \
+            notfl3/cargo-apk cargo quad-apk build --release
+      - name: Verify Android APK
+        shell: bash
+        run: |
+          apk="$(find rust/target/android-artifacts/release/apk -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$apk" ] || [ ! -s "$apk" ]; then
+            echo "Android release APK was not produced."
+            exit 1
+          fi
+          echo "Verified $apk ($(stat -c%s "$apk") bytes)."
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bounce-blade-android-arm64
+          path: rust/target/android-artifacts/release/apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
   windows-release:
     name: Build Windows desktop executable
     runs-on: windows-latest
