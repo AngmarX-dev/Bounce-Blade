@@ -3,8 +3,8 @@
 A fresh Rust-native cross-platform remake using Macroquad.
 
 ## Targets
-- Windows x86_64 desktop
-- Android arm64-v8a (APK packaging is a later milestone)
+- Windows x86_64 desktop (optimized `.exe` built by GitHub Actions)
+- Android arm64-v8a (native Rust APK packaging is a later milestone)
 
 ## Run
 ```bash
@@ -35,5 +35,7 @@ cargo run --release
 The rewrite is isolated on `rewrite/rust-cross-platform`. The original Kotlin project remains unchanged.
 The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Teleporter, power-up and moving-hazard interactions are now wired into the campaign runtime. Full mechanics parity, mobile packaging and final input tuning are still in progress.
 
-## CI
-GitHub Actions checks Linux and Windows compilation and runs the campaign-data tests. Android packaging, custom art and original audio are subsequent milestones.
+## CI and Windows artifact
+GitHub Actions checks Linux compilation, runs campaign-data tests, and cross-checks the Windows GNU target. A separate Windows runner builds the optimized executable and publishes it as the `bounce-blade-windows-x64` workflow artifact (14-day retention). Open the workflow run on the `rewrite/rust-cross-platform` branch and download that artifact. It is an executable-only build; Android APK packaging is not included in this artifact.
+
+Android packaging for the Rust build remains a separate milestone.
