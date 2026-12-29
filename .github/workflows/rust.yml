@@ -72,13 +72,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust -> target
-      - name: Build optimized Windows executable
+      - name: Build optimized Windows executable (static MSVC runtime)
         working-directory: rust
-        run: cargo build --release
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release --target x86_64-pc-windows-msvc
       - name: Verify executable
         shell: pwsh
         run: |
-          $exe = "rust/target/release/bounce-blade.exe"
+          $exe = "rust/target/x86_64-pc-windows-msvc/release/bounce-blade.exe"
           if (!(Test-Path $exe) -or (Get-Item $exe).Length -le 0) {
             throw "Windows release executable was not produced."
           }
@@ -87,6 +89,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bounce-blade-windows-x64
-          path: rust/target/release/bounce-blade.exe
+          path: rust/target/x86_64-pc-windows-msvc/release/bounce-blade.exe
           if-no-files-found: error
           retention-days: 14
