@@ -319,10 +319,11 @@ impl Game {
         }
     }
 
-    fn draw(&self) {
+    fn draw(&self, background: &Texture2D) {
         let width = screen_width();
         let height = screen_height();
         clear_background(BG);
+        draw_texture_ex(background, 0.0, 0.0, WHITE, DrawTextureParams { dest_size: Some(vec2(width, height)), ..Default::default() });
 
         for x in 0..(width / 54.0) as i32 + 1 {
             draw_line(x as f32 * 54.0, 0.0, x as f32 * 54.0, height, 1.0, Color::new(0.12, 0.30, 0.42, 0.15));
@@ -426,6 +427,8 @@ fn conf() -> Conf {
 async fn main() {
     let mut game = Game::new();
     let sounds = audio::SoundBank::load().await;
+    let background = Texture2D::from_file_with_format(include_bytes!("../assets/art/arena_background.jpg"), Some(ImageFormat::Jpeg));
+    background.set_filter(FilterMode::Linear);
 
     loop {
         let dt = get_frame_time().min(0.033);
@@ -483,7 +486,7 @@ async fn main() {
             }
         }
 
-        game.draw();
+        game.draw(&background);
         next_frame().await;
     }
 }
