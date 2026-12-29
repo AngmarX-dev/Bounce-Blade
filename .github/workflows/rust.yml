@@ -1,0 +1,24 @@
+name: Rust Cross-Platform
+on:
+  push:
+    branches: [ "rewrite/rust-cross-platform" ]
+    paths: [ "rust/**", ".github/workflows/rust.yml" ]
+  pull_request:
+    paths: [ "rust/**", ".github/workflows/rust.yml" ]
+  workflow_dispatch:
+jobs:
+  desktop:
+    name: Desktop check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Check Linux
+        working-directory: rust
+        run: cargo check
+      - name: Check Windows
+        working-directory: rust
+        run: cargo check --target x86_64-pc-windows-gnu
