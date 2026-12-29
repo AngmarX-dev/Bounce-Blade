@@ -17,7 +17,7 @@ jobs:
           targets: x86_64-pc-windows-gnu
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> rust/target
+          workspaces: rust -> target
       - name: Check Linux
         working-directory: rust
         run: cargo check
