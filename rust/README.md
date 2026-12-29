@@ -4,7 +4,7 @@ A fresh Rust-native cross-platform remake using Macroquad.
 
 ## Targets
 - Windows x86_64 desktop (optimized `.exe` built by GitHub Actions)
-- Android arm64-v8a (native Rust APK packaging is a later milestone)
+- Android arm64-v8a (native Rust APK built by GitHub Actions)
 
 ## Run
 ```bash
@@ -36,6 +36,6 @@ The rewrite is isolated on `rewrite/rust-cross-platform`. The original Kotlin pr
 The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Teleporter, power-up and moving-hazard interactions are now wired into the campaign runtime. Full mechanics parity, mobile packaging and final input tuning are still in progress.
 
 ## CI and Windows artifact
-GitHub Actions checks Linux compilation, runs campaign-data tests, and cross-checks the Windows GNU target. A separate Windows runner builds the optimized executable and publishes it as the `bounce-blade-windows-x64` workflow artifact (14-day retention). Open the workflow run on the `rewrite/rust-cross-platform` branch and download that artifact. It is an executable-only build; Android APK packaging is not included in this artifact.
+GitHub Actions checks Linux compilation, runs campaign-data tests, and cross-checks the Windows GNU target. A separate Windows runner builds the optimized executable and publishes it as the `bounce-blade-windows-x64` workflow artifact (14-day retention). Open the workflow run on the `rewrite/rust-cross-platform` branch and download that artifact. It is an executable-only build; Android APK packaging is published separately as the `bounce-blade-android-arm64` workflow artifact.
 
-Android packaging for the Rust build remains a separate milestone.
+## Android APK\nThe workflow builds a release APK for `aarch64-linux-android` using Macroquad's `cargo quad-apk` Docker toolchain. The package ID is `com.angmarx.bounceblade`; the APK is a locally installable build signed with the toolchain's default debug key, not a Play Store production-signed release. Download `bounce-blade-android-arm64` from a successful workflow run. The build targets ARM64 only; additional Android ABIs and production signing are separate release tasks.
