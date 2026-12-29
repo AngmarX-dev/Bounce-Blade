@@ -53,6 +53,7 @@ struct Art {
     crate: Texture2D,
     portal: Texture2D,
     core: Texture2D,
+    arena_overlay: Texture2D,
 }
 
 fn load_art() -> Art {
@@ -68,6 +69,7 @@ fn load_art() -> Art {
         crate: load(include_bytes!(concat!(env!("OUT_DIR"), "/crate.png"))),
         portal: load(include_bytes!(concat!(env!("OUT_DIR"), "/portal.png"))),
         core: load(include_bytes!(concat!(env!("OUT_DIR"), "/core.png"))),
+        arena_overlay: load(include_bytes!(concat!(env!("OUT_DIR"), "/arena_overlay.png"))),
     }
 }
 
@@ -412,6 +414,13 @@ impl Game {
         for y in 0..(height / 54.0) as i32 + 1 {
             draw_line(0.0, y as f32 * 54.0, width, y as f32 * 54.0, 1.0, Color::new(0.12, 0.30, 0.42, 0.15));
         }
+        draw_texture_ex(
+            &art.arena_overlay,
+            0.0,
+            0.0,
+            WHITE,
+            DrawTextureParams { dest_size: Some(vec2(width, height)), ..Default::default() },
+        );
         draw_circle(width * 0.78, height * 0.25, 180.0, Color::new(0.0, 0.55, 0.8, 0.10 + (self.time * 0.8).sin().abs() * 0.08));
 
         match self.screen {
