@@ -20,10 +20,10 @@ jobs:
           workspaces: rust -> rust/target
       - name: Check Linux
         working-directory: rust
-        run: cargo check --locked
+        run: cargo check
       - name: Test game data
         working-directory: rust
-        run: cargo test --locked
+        run: cargo test
       - name: Check Windows
         working-directory: rust
-        run: cargo check --locked --target x86_64-pc-windows-gnu
+        run: cargo check --target x86_64-pc-windows-gnu

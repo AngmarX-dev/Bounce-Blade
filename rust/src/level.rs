@@ -31,6 +31,7 @@ fn default_hazard_width() -> f32 { 0.56 }
 fn default_hazard_height() -> f32 { 0.025 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Level {
     pub id: u32,
     pub name: String,
@@ -97,6 +98,9 @@ mod tests {
         assert_eq!(level.id, 1);
         assert_eq!(level.name, "First Contact");
         assert_eq!(level.max_bounces, 8);
+        assert!(!level.requires_all_targets);
+        assert!(!level.requires_switch);
+        assert_eq!(level.world.as_deref(), Some("Neon Grid"));
         assert!(level.validate().is_ok());
     }
 
