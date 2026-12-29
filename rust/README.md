@@ -21,6 +21,9 @@ cargo run --release
 ## Current prototype
 - Procedural neon arena and blade trail
 - Ricochet blade, shield catches, enemy waves, score, combo and lives
+- Campaign teleporter pairs with anti-loop cooldown
+- Collectible power-ups that award bonus ricochets and score
+- Oscillating moving hazards and distinct teleporter / power-up visuals
 - Menu, pause, defeat, victory and sector progression
 - Serde-based Rust campaign model with normalized-coordinate validation
 - All 100 original campaign levels imported into ten compact JSON chunks
@@ -28,7 +31,7 @@ cargo run --release
 
 ## Migration status
 The rewrite is isolated on `rewrite/rust-cross-platform`. The original Kotlin project remains unchanged.
-The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Gameplay integration and full mechanics parity are still in progress.
+The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Teleporter, power-up and moving-hazard interactions are now wired into the campaign runtime. Full mechanics parity, mobile packaging and final input tuning are still in progress.
 
 ## CI
 GitHub Actions checks Linux and Windows compilation and runs the campaign-data tests. Android packaging, custom art and original audio are subsequent milestones.
