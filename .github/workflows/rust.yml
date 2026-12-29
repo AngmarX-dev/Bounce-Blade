@@ -45,7 +45,7 @@ jobs:
               if [ -z "$SDKMANAGER" ]; then echo "Android SDK manager was not found in the build image."; exit 1; fi; \
               yes | "$SDKMANAGER" --sdk_root=/opt/android-sdk-linux "platforms;android-35"; \
               test -s /opt/android-sdk-linux/platforms/android-35/android.jar; \
-              cargo quad-apk build --release \
+              rustup update stable && rustup default stable && rustc --version && cargo --version && cargo quad-apk build --release \
             '
       - name: Verify Android APK
         shell: bash
