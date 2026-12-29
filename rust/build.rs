@@ -2,6 +2,7 @@ use std::{env, fs, path::PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    render_svg_assets();
 
     let host = env::var("HOST").unwrap_or_default();
     let target = env::var("TARGET").unwrap_or_default();
@@ -80,4 +81,24 @@ fn make_icon() -> Vec<u8> {
     ico.extend_from_slice(&22u32.to_le_bytes());
     ico.extend_from_slice(&dib);
     ico
+}
+
+
+fn render_svg_assets() {
+    use resvg::{tiny_skia, usvg};
+
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR is set"));
+    for name in ["blade", "drone", "shield", "crate", "portal", "core"] {
+        let input = format!("assets/svg/{name}.svg");
+        println!("cargo:rerun-if-changed={input}");
+        let source = fs::read_to_string(&input).expect("read SVG source asset");
+        let tree = usvg::Tree::from_str(&source, &usvg::Options::default())
+            .unwrap_or_else(|error| panic!("invalid SVG {input}: {error}"));
+        let size = tree.size().to_int_size();
+        let mut pixmap = tiny_skia::Pixmap::new(size.width(), size.height())
+            .expect("allocate SVG raster target");
+        resvg::render(&tree, tiny_skia::Transform::identity(), &mut pixmap.as_mut());
+        let png = pixmap.encode_png().expect("encode SVG raster as PNG");
+        fs::write(out.join(format!("{name}.png")), png).expect("write rendered SVG texture");
+    }
 }
