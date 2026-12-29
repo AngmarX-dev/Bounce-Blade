@@ -487,7 +487,15 @@ async fn main() {
     diagnostics::log(&format!("campaign loaded: {} levels", game.campaign.len()));
     let sounds = audio::SoundBank::load().await;
     diagnostics::log("audio initialization completed");
-    let background = Texture2D::from_file_with_format(include_bytes!("../assets/art/arena_background.jpg"), Some(ImageFormat::Jpeg));
+    let decoded_background = image::load_from_memory(include_bytes!("../assets/art/arena_background.jpg"))
+        .expect("failed to decode bundled arena background")
+        .to_rgba8();
+    let (background_width, background_height) = decoded_background.dimensions();
+    let background = Texture2D::from_rgba8(
+        background_width as u16,
+        background_height as u16,
+        decoded_background.as_raw(),
+    );
     background.set_filter(FilterMode::Linear);
     diagnostics::log(&format!("background texture initialized ({}x{})", background.width(), background.height()));
     let mut last_heartbeat = std::time::Instant::now();
