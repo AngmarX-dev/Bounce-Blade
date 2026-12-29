@@ -88,7 +88,7 @@ fn render_svg_assets() {
     use resvg::{tiny_skia, usvg};
 
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR is set"));
-    for name in ["blade", "drone", "shield", "crate", "portal", "core"] {
+    for name in ["blade", "drone", "shield", "crate", "portal", "core", "arena_overlay"] {
         let input = format!("assets/svg/{name}.svg");
         println!("cargo:rerun-if-changed={input}");
         let source = fs::read_to_string(&input).expect("read SVG source asset");
