@@ -2,6 +2,30 @@
 
 The Rust renderer uses original SVG source art in `assets/svg/`. The build script rasterizes these vector files with `resvg` into transparent PNG textures under Cargo's `OUT_DIR`; the game embeds those generated textures at compile time. No SVG parser, browser, network access, or runtime asset lookup is required by the shipped executable.
 
+## Art direction — stage 1
+
+Bounce Blade: Reforged uses a **precision sci-fi arena** visual identity: dark graphite-blue architecture provides depth, cyan energy identifies the player and active technology, warm gold marks objectives and rewards, and restrained magenta/red communicates exceptional mechanics and danger. The goal is premium, tactile arcade presentation rather than photorealism or indiscriminate neon.
+
+### Palette and hierarchy
+
+- **Arena base:** deep blue-black, never pure black; preserve shadow and material detail.
+- **Primary energy (cyan):** blade, player-facing feedback and active systems.
+- **Objective (gold):** switches, rewards and progression cues.
+- **Special interaction (magenta):** teleportation and rare mechanics only.
+- **Critical state (red):** damage, hazards and failure only.
+- **Architecture:** low-contrast cool steel; background contrast must remain below gameplay-object contrast.
+
+### Shape, material and readability rules
+
+1. Every gameplay object needs a distinct silhouette that remains recognizable at phone scale.
+2. Use bevels, inset panels, edge highlights and controlled gradients to communicate material; glow is an accent, not the material itself.
+3. Grounded objects receive soft contact shadows; airborne objects use a tighter, offset shadow to communicate height.
+4. Keep collision-critical edges and trajectories unobstructed by particles, bloom or decoration.
+5. Apply one consistent light direction to all static props; reserve animated emissive light for energy sources.
+6. Maintain restrained saturation: no object should compete with the blade's primary cyan read unless it is the current objective.
+
+These semantic colors are centralized in `src/visual_style.rs` so future assets and UI can share the same visual language.
+
 ## Current vector assets
 
 | Source | In-game use |
