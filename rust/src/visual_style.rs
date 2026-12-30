@@ -18,9 +18,9 @@ pub const GRID: Color = Color::new(0.12, 0.30, 0.42, 0.15);
 /// Secondary structural edge used for recessed arena details.
 pub const EDGE: Color = Color::new(0.18, 0.36, 0.48, 0.42);
 
-/// Art-direction constraints for every new asset:
-/// - dark cool structural materials, restrained cyan energy, warm gold objectives;
-/// - one clear silhouette per gameplay object at phone-scale;
-/// - highlights explain material and form, not just add glow;
-/// - shadows anchor objects to the arena; never obscure collision readability;
-/// - reserve saturated pink/red for danger and exceptional interactions.
+// Art-direction constraints for every new asset:
+// - dark cool structural materials, restrained cyan energy, warm gold objectives;
+// - one clear silhouette per gameplay object at phone-scale;
+// - highlights explain material and form, not just add glow;
+// - shadows anchor objects to the arena; never obscure collision readability;
+// - reserve saturated pink/red for danger and exceptional interactions.
