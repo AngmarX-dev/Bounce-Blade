@@ -3,15 +3,11 @@
 mod diagnostics;
 mod audio;
 mod level;
+mod visual_style;
 
 use level::{load_campaign, Hazard, Level};
 use macroquad::prelude::*;
-
-const BG: Color = Color::new(0.025, 0.035, 0.075, 1.0);
-const CYAN: Color = Color::new(0.20, 0.92, 1.0, 1.0);
-const GOLD: Color = Color::new(1.0, 0.72, 0.25, 1.0);
-const PINK: Color = Color::new(1.0, 0.25, 0.68, 1.0);
-const RED: Color = Color::new(1.0, 0.22, 0.28, 1.0);
+use visual_style::{BG, CYAN, GOLD, PINK, RED};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Screen {
