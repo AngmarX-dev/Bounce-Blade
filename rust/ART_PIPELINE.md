@@ -51,3 +51,10 @@ The SVGs use gradients, highlights, layered geometry, and soft glows. The render
 ## Visual roadmap
 
 The current pass establishes the asset pipeline and replaces the most primitive gameplay shapes. Follow-up visual work should add per-world material palettes, impact particles, hit flashes, screen-space shake, animated hazard states, and a redesigned stage/menu flow. These are not claimed as complete yet.
+
+
+## Reference console UI and gameplay mode
+
+The active Rust game loop now follows the supplied HTML arcade rules: stage-scaled enemy count and HP, pointer-following shield, timed auto-launch toward a random living enemy, 800 px/s blade travel, boundary ricochets, enemy-hit scoring, shield catches, three lives, and stage victory/defeat. The interface is drawn in `src/ui.rs` with responsive 1280×720 reference coordinates, chamfered console panels, profile/resource/task/season panels, stage cards, settings, challenge, shop placeholder, exit confirmation, pause and result dialogs.
+
+Small UI symbols (avatar, lightning, crystal, cart and lives) are drawn as vector geometry to avoid missing emoji glyphs on desktop and Android fonts. The shop is intentionally an unavailable-feature panel because the HTML source does not contain a product catalog or purchase logic. The Settings modal is supplied by the Rust version because the HTML references it but omits its markup.
