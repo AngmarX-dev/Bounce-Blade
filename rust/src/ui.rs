@@ -28,7 +28,7 @@ pub fn draw_game_text(value: &str, x: f32, y: f32, size: f32, color: Color) {
                 color,
             });
         } else {
-            draw_game_text(value, x, y, size, color);
+            draw_text(value, x, y, size, color);
         }
     });
 }
