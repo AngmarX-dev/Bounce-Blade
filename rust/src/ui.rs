@@ -27,7 +27,6 @@ pub enum Action {
 
 pub struct UiState {
     pub modal: Modal,
-    pub music_enabled: bool,
     pub sfx_enabled: bool,
     pub master_volume: f32,
     pub notice: f32,
@@ -37,7 +36,6 @@ impl Default for UiState {
     fn default() -> Self {
         Self {
             modal: Modal::None,
-            music_enabled: true,
             sfx_enabled: true,
             master_volume: 0.75,
             notice: 0.0,
@@ -217,8 +215,8 @@ pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, c
             draw_rectangle(x+48.0,y+155.0,mw-96.0,8.0,Color::new(0.1,0.2,0.25,1.0));
             draw_rectangle(x+48.0,y+155.0,(mw-96.0)*ui.master_volume,8.0,CYAN);
             draw_circle(x+48.0+(mw-96.0)*ui.master_volume,y+159.0,10.0,WHITE);
-            button(if ui.music_enabled {"MUSIC  ON"} else {"MUSIC  OFF"},Rect::new(x+48.0,y+205.0,(mw-112.0)*0.5,54.0),CYAN,ui.music_enabled);
-            button(if ui.sfx_enabled {"SOUND FX  ON"} else {"SOUND FX  OFF"},Rect::new(x+64.0+(mw-112.0)*0.5,y+205.0,(mw-112.0)*0.5,54.0),GOLD,ui.sfx_enabled);
+            button(if ui.sfx_enabled {"SOUND FX  ON"} else {"SOUND FX  OFF"},Rect::new(x+48.0,y+205.0,mw-96.0,54.0),GOLD,ui.sfx_enabled);
+            label("Background music is not included in the supplied reference.",x+48.0,y+292.0,14.0,GRAY);
             button("BACK",Rect::new(x+mw-190.0,y+mh-82.0,140.0,48.0),CYAN,false);
         }
         Modal::ConfirmExit => {
@@ -298,8 +296,7 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
         Modal::Settings => {
             if inside(x+mw-210.0,y+mh-95.0,170.0,70.0) || inside(x+mw-70.0,y+10.0,60.0,60.0) {ui.modal=Modal::None;}
             else if inside(x+48.0,y+130.0,mw-96.0,50.0) {ui.master_volume=((point.x-(x+48.0))/(mw-96.0)).clamp(0.0,1.0);}
-            else if inside(x+48.0,y+195.0,(mw-112.0)*0.5,75.0) {ui.music_enabled=!ui.music_enabled;}
-            else if inside(x+64.0+(mw-112.0)*0.5,y+195.0,(mw-112.0)*0.5,75.0) {ui.sfx_enabled=!ui.sfx_enabled;}
+            else if inside(x+48.0,y+195.0,mw-96.0,75.0) {ui.sfx_enabled=!ui.sfx_enabled;}
         }
         Modal::ConfirmExit => {
             if inside(x+mw*0.5-175.0,y+mh-98.0,165.0,72.0) {ui.modal=Modal::None; return Action::Exit;}
