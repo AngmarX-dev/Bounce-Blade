@@ -488,6 +488,7 @@ async fn main() {
 
     loop {
         let dt = get_frame_time().min(0.05);
+        ui::update_result_animation(&mut ui_state, dt);
         sounds.configure(ui_state.sfx_enabled, ui_state.master_volume);
         if last_heartbeat.elapsed() >= std::time::Duration::from_secs(5) {
             diagnostics::log(&format!("heartbeat: screen={:?}, stage={}, fps={}", game.screen as u8, game.stage, get_fps()));
