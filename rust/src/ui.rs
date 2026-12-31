@@ -280,7 +280,7 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
     let w=screen_width();
     let h=screen_height();
     let mw=(w*0.78).min(760.0);
-    let mh=match ui.modal {Modal::StageSelect=>500.0,Modal::Settings=>430.0,Modal::Victory|Modal::Defeat=>470.0,_=>360.0};
+    let mh=match ui.modal {Modal::StageSelect=>500.0,Modal::Settings=>430.0,Modal::Challenge=>420.0,Modal::Victory|Modal::Defeat=>470.0,_=>360.0};
     let x=(w-mw)*0.5;
     let y=(h-mh)*0.5;
     let inside=|rx:f32,ry:f32,rw:f32,rh:f32| point.x>=rx && point.x<=rx+rw && point.y>=ry && point.y<=ry+rh;
