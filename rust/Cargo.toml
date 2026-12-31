@@ -6,7 +6,7 @@ description = "Bounce Blade: Reforged — a cross-platform Rust arcade game"
 license = "MIT"
 build = "build.rs"
 [dependencies]
-macroquad = "0.4.14"
+macroquad = { version = "0.4.14", features = ["audio"] }
 # image 0.24 avoids edition-2024 transitive manifests that cargo-apk 0.11 cannot parse.
 image = { version = "=0.24.9", default-features = false, features = ["jpeg"] }
 # Keep cargo-apk 0.11 manifest parsing compatible with pre-2024-edition dependency manifests.
