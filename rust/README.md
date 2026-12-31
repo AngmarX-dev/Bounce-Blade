@@ -1,41 +1,52 @@
-# Bounce Blade: Reforged (Rust)
+# Bounce Blade // Sci-Fi Console (Rust)
 
-A fresh Rust-native cross-platform remake using Macroquad.
+A Rust-native recreation of the supplied `bounce-blade.html` reference, using Macroquad for Windows and Android.
 
 ## Targets
-- Windows x86_64 desktop (optimized `.exe` built by GitHub Actions)
-- Android arm64-v8a (native Rust APK built by GitHub Actions)
+- Windows x86_64 desktop
+- Android arm64-v8a
 
-## Run
+## Reference-matched interface
+The Rust UI recreates the HTML reference's screen hierarchy and control placement:
+- Main console: Xyra77 / Commander profile, XP bar, energy and crystal counters, shop entry, Dead Orbit challenge panel, task cards, Season 4 panel, Apex / Paragon command panel.
+- Main actions: Stage Select, Settings and Play.
+- Stage selection: 10 cards, with stages 1–5 selectable and 6–10 shown as locked, matching the reference.
+- Settings panel: master-volume slider and sound toggles.
+- Confirmation, pause, victory and defeat dialogs, including their corresponding actions and result statistics.
+- In-game HUD: stage, score, lives and pause control.
+
+The source HTML only provides a visual entry for the shop and does not define a purchase catalog or shop interaction. The Rust version therefore opens an explicit unavailable-feature panel instead of pretending purchases work. The HTML also references a Settings modal without defining it; the Rust version supplies functional basic settings controls.
+
+## Gameplay rules ported from the HTML reference
+- Three lives per stage.
+- Each stage spawns `5 + stage × 2` moving enemies.
+- Enemy hit points increase by one for every three stages.
+- The blade is held beside the shield, then auto-launches toward a randomly selected living enemy.
+- The blade ricochets from the top, bottom and right arena boundaries.
+- Enemy hits reduce enemy HP and reverse the blade's horizontal direction; eliminating an enemy awards 100 points.
+- Catching the returning blade with the shield awards 50 points and schedules the next launch.
+- Missing the shield costs one life; losing all three lives opens Defeat.
+- Eliminating every enemy opens Victory. Restart and Next start a fresh stage.
+- Best score is tracked during the current application session.
+
+## Controls
+- Mouse / touch pointer: move the shield vertically.
+- Tap the top-right pause control: pause.
+- W / S or Up / Down: not currently mapped; pointer movement is the reference control.
+- P / Escape: pause or resume; Escape from the main menu opens the exit confirmation.
+- Enter / Space: start from the main menu; Enter restarts or advances after a result.
+
+## Build
 ```bash
 cd rust
 cargo run --release
 ```
 
-## Controls
-- Mouse / touch drag: move the left shield
-- Tap the pause icon in the top-right corner to pause or resume on touch devices
-- W / S or Up / Down: move the shield
-- P / Escape: pause
-- Enter / Space: start or continue
+## Assets
+SVG source art is stored in `assets/svg/` and rasterized at build time with `resvg`; the executable embeds the generated textures. The arena background is decoded from the bundled JPEG during startup. Audio effects are bundled WAV assets.
 
-## Current prototype
-- Procedural neon arena and blade trail
-- Ricochet blade, shield catches, enemy waves, score, combo and lives
-- Campaign teleporter pairs with anti-loop cooldown
-- Collectible power-ups that award bonus ricochets and score
-- Oscillating moving hazards and distinct teleporter / power-up visuals
-- Menu, pause, defeat, victory and sector progression
-- On-screen pause control for touch-first Android play
-- Serde-based Rust campaign model with normalized-coordinate validation
-- All 100 original campaign levels imported into ten compact JSON chunks
-- Regression test checks every imported level for parsing, ordering and schema validity
+## CI artifacts
+GitHub Actions validates Linux and Windows targets, builds the Windows executable and packages the Android ARM64 APK. Artifacts are published only after the corresponding build and verification steps succeed.
 
-## Migration status
-The rewrite is isolated on `rewrite/rust-cross-platform`. The original Kotlin project remains unchanged.
-The Rust data model maps the source campaign fields (`playerSpawn`, `maxBounces`, enemies, crates, hazards, exit and switch requirements). The 100 level definitions are now present in Rust assets. Teleporter, power-up and moving-hazard interactions are now wired into the campaign runtime. Full mechanics parity, mobile packaging and final input tuning are still in progress.
-
-## CI and Windows artifact
-GitHub Actions checks Linux compilation, runs campaign-data tests, and cross-checks the Windows GNU target. A separate Windows runner builds the optimized executable and publishes it as the `bounce-blade-windows-x64` workflow artifact (14-day retention). Open the workflow run on the `rewrite/rust-cross-platform` branch and download that artifact. It is an executable-only build; Android APK packaging is published separately as the `bounce-blade-android-arm64` workflow artifact.
-
-## Android APK\nThe workflow builds a release APK for `aarch64-linux-android` using Macroquad's `cargo quad-apk` Docker toolchain. The package ID is `com.angmarx.bounceblade`; the APK is a locally installable build signed with the toolchain's default debug key, not a Play Store production-signed release. Download `bounce-blade-android-arm64` from a successful workflow run. The build targets ARM64 only; additional Android ABIs and production signing are separate release tasks.
+## Migration notes
+The reference HTML's randomized arcade rules are now the active Rust gameplay loop. The earlier imported 100-level campaign JSON remains in the repository as source data, but it is not used by this reference-matched mode. The shop's real economy/catalog and background music are not implemented by the HTML reference and are not represented as working purchases or music playback here.
