@@ -436,6 +436,38 @@ fn conf() -> Conf {
     }
 }
 
+
+fn load_arena_background() -> Texture2D {
+    match image::load_from_memory(include_bytes!("../assets/art/arena_background.jpg")) {
+        Ok(decoded) => {
+            let decoded = decoded.to_rgba8();
+            let (width, height) = decoded.dimensions();
+            diagnostics::log(&format!("arena background decoded: {}x{}", width, height));
+            Texture2D::from_rgba8(width as u16, height as u16, decoded.as_raw())
+        }
+        Err(error) => {
+            // Keep the game playable if a platform JPEG decoder rejects the bundled image.
+            // This procedural fallback follows the same dark navy/cyan arena art direction.
+            diagnostics::log(&format!("arena JPEG decode failed; using generated arena backdrop: {}", error));
+            let (width, height) = (512u16, 512u16);
+            let mut pixels = vec![0u8; width as usize * height as usize * 4];
+            for y in 0..height as usize {
+                for x in 0..width as usize {
+                    let i = (y * width as usize + x) * 4;
+                    let vertical = y as f32 / height as f32;
+                    let glow = ((x as f32 - 350.0).powi(2) + (y as f32 - 210.0).powi(2)).sqrt();
+                    let cyan = (1.0 - glow / 520.0).clamp(0.0, 1.0) * 10.0;
+                    pixels[i] = (2.0 + vertical * 2.0 + cyan * 0.12) as u8;
+                    pixels[i + 1] = (10.0 + vertical * 5.0 + cyan * 0.65) as u8;
+                    pixels[i + 2] = (19.0 + vertical * 8.0 + cyan) as u8;
+                    pixels[i + 3] = 255;
+                }
+            }
+            Texture2D::from_rgba8(width, height, &pixels)
+        }
+    }
+}
+
 #[macroquad::main(conf)]
 async fn main() {
     diagnostics::install_panic_hook();
@@ -447,11 +479,7 @@ async fn main() {
     let art = load_art();
     diagnostics::log("SVG art textures loaded");
     let mut sounds = SoundBank::load().await;
-    let decoded_background = image::load_from_memory(include_bytes!("../assets/art/arena_background.jpg"))
-        .expect("failed to decode bundled arena background")
-        .to_rgba8();
-    let (background_width, background_height) = decoded_background.dimensions();
-    let background = Texture2D::from_rgba8(background_width as u16, background_height as u16, decoded_background.as_raw());
+    let background = load_arena_background();
     background.set_filter(FilterMode::Linear);
     let mut game = Game::new();
     let mut ui_state = UiState::default();
