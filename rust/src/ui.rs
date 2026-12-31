@@ -73,6 +73,30 @@ fn avatar(x: f32, y: f32) {
     draw_ellipse(x, y + 13.0, 15.0, 10.0, 0.0, Color::new(0.45, 0.83, 0.90, 1.0));
 }
 
+fn lightning(x: f32, y: f32, s: f32, color: Color) {
+    draw_triangle(vec2(x+8.0*s,y),vec2(x+18.0*s,y),vec2(x+7.0*s,y+13.0*s),color);
+    draw_triangle(vec2(x+7.0*s,y+13.0*s),vec2(x+17.0*s,y+13.0*s),vec2(x+2.0*s,y+27.0*s),color);
+}
+fn diamond(x: f32, y: f32, s: f32, color: Color) {
+    let top=vec2(x+8.0*s,y); let right=vec2(x+16.0*s,y+9.0*s);
+    let bottom=vec2(x+8.0*s,y+18.0*s); let left=vec2(x,y+9.0*s);
+    draw_triangle(top,right,bottom,color); draw_triangle(top,bottom,left,color);
+}
+fn cart(x: f32, y: f32, s: f32, color: Color) {
+    draw_line(x,y,x+5.0*s,y,2.0*s,color);
+    draw_line(x+5.0*s,y,x+9.0*s,y+16.0*s,2.0*s,color);
+    draw_line(x+9.0*s,y+16.0*s,x+25.0*s,y+16.0*s,2.0*s,color);
+    draw_line(x+9.0*s,y+16.0*s,x+7.0*s,y+6.0*s,2.0*s,color);
+    draw_line(x+7.0*s,y+6.0*s,x+27.0*s,y+6.0*s,2.0*s,color);
+    draw_circle(x+12.0*s,y+22.0*s,2.5*s,color);
+    draw_circle(x+23.0*s,y+22.0*s,2.5*s,color);
+}
+fn heart(x: f32, y: f32, s: f32, color: Color) {
+    draw_circle(x-4.0*s,y-2.0*s,5.0*s,color);
+    draw_circle(x+4.0*s,y-2.0*s,5.0*s,color);
+    draw_triangle(vec2(x-9.0*s,y),vec2(x+9.0*s,y),vec2(x,y+12.0*s),color);
+}
+
 pub fn draw_main_menu(ui: &UiState, stage: u32, best_score: u32) {
     let w = screen_width();
     let h = screen_height();
@@ -101,11 +125,14 @@ pub fn draw_main_menu(ui: &UiState, stage: u32, best_score: u32) {
 
     panel(ox + 865.0*s, oy + 22.0*s, 386.0*s, 104.0*s, CYAN);
     label("ENERGY", ox + 888.0*s, oy + 53.0*s, 13.0*s, GRAY);
-    label("⚡  23", ox + 888.0*s, oy + 84.0*s, 24.0*s, CYAN);
+    lightning(ox+888.0*s,oy+63.0*s,s,CYAN);
+    label("23", ox + 912.0*s, oy + 84.0*s, 24.0*s, CYAN);
     label("CRYSTALS", ox + 1002.0*s, oy + 53.0*s, 13.0*s, GRAY);
-    label("◆  135", ox + 1002.0*s, oy + 84.0*s, 24.0*s, GOLD);
+    diamond(ox+1004.0*s,oy+65.0*s,s,GOLD);
+    label("135", ox + 1028.0*s, oy + 84.0*s, 24.0*s, GOLD);
     button("+", p(1125.0, 43.0, 42.0, 42.0), CYAN, false);
     button("SHOP", p(1173.0, 43.0, 68.0, 42.0), GOLD, false);
+    cart(ox+1177.0*s,oy+55.0*s,s,GOLD);
 
     panel(ox + 28.0*s, oy + 151.0*s, 305.0*s, 145.0*s, PINK);
     label("DEAD ORBIT", ox + 50.0*s, oy + 188.0*s, 23.0*s, WHITE);
@@ -164,7 +191,7 @@ pub fn draw_hud(stage: u32, score: u32, lives: u8, width: f32) {
     label("LIVES", 248.0, 40.0, 12.0, GRAY);
     for i in 0..3 {
         let c = if i < lives as i32 { GOLD } else { Color::new(0.22,0.30,0.36,1.0) };
-        draw_circle(265.0 + i as f32*20.0, 57.0, 6.0, c);
+        heart(265.0 + i as f32*20.0, 52.0, 0.72, c);
     }
     draw_circle(width - 40.0, 40.0, 25.0, Color::new(0.01,0.13,0.20,0.96));
     draw_circle_lines(width - 40.0, 40.0, 25.0, 2.0, CYAN);
