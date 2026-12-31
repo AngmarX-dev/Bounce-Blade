@@ -548,7 +548,7 @@ async fn main() {
                 }
             }
             Screen::Won | Screen::Lost => {
-                if is_key_pressed(KeyCode::Enter) {
+                if is_key_pressed(KeyCode::Enter) && ui_state.result_elapsed >= 3.47 {
                     let next=game.screen==Screen::Won;
                     let stage=if next {game.stage+1} else {game.stage};
                     game.start(stage);
