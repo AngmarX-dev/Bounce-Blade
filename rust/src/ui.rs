@@ -1,4 +1,37 @@
 use macroquad::prelude::*;
+use std::cell::RefCell;
+
+thread_local! {
+    static GAME_FONT: RefCell<Option<Font>> = const { RefCell::new(None) };
+}
+
+pub fn set_font(font: Font) {
+    GAME_FONT.with(|slot| *slot.borrow_mut() = Some(font));
+}
+
+pub fn measure_game_text(value: &str, size: f32) -> TextDimensions {
+    GAME_FONT.with(|slot| {
+        let font = slot.borrow();
+        measure_text(value, font.as_ref(), size.round().max(1.0) as u16, 1.0)
+    })
+}
+
+pub fn draw_game_text(value: &str, x: f32, y: f32, size: f32, color: Color) {
+    GAME_FONT.with(|slot| {
+        let font = slot.borrow();
+        if let Some(font) = font.as_ref() {
+            draw_text_ex(value, x, y, TextParams {
+                font: Some(font),
+                font_size: size.round().max(1.0) as u16,
+                font_scale: 1.0,
+                font_scale_aspect: 1.0,
+                color,
+            });
+        } else {
+            draw_game_text(value, x, y, size, color);
+        }
+    });
+}
 use crate::visual_style::{BG, CYAN, GOLD, PINK, RED};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
