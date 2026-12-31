@@ -374,8 +374,8 @@ impl Game {
             if enemy.max_hp > 1 {
                 draw_circle_lines(enemy.p.x, enemy.p.y, 30.0, 2.0, if enemy.hp < enemy.max_hp { GOLD } else { CYAN });
                 let value = enemy.hp.to_string();
-                let m = measure_text(&value, None, 16, 1.0);
-                draw_text(&value, enemy.p.x-m.width*0.5, enemy.p.y+5.0, 16.0, tint);
+                let m = ui::measure_game_text(&value, 16.0);
+                ui::draw_game_text(&value, enemy.p.x-m.width*0.5, enemy.p.y+5.0, 16.0, tint);
             }
         }
 
@@ -392,7 +392,7 @@ impl Game {
         draw_sprite(&art.blade, self.blade.p, vec2(56.0,56.0), self.blade.angle);
 
         ui::draw_hud(self.stage, self.score, self.lives, width);
-        draw_text(&format!("KILLS {:02}/{}", self.kills, self.total_enemies), 28.0, height-28.0, 18.0, GOLD);
+        ui::draw_game_text(&format!("KILLS {:02}/{}", self.kills, self.total_enemies), 28.0, height-28.0, 18.0, GOLD);
         if self.screen == Screen::Paused {
             ui::draw_modal(Modal::Pause,self.stage,self.score,self.kills,self.best_score,self.time_elapsed,ui_state);
         }
@@ -440,6 +440,10 @@ fn conf() -> Conf {
 async fn main() {
     diagnostics::install_panic_hook();
     diagnostics::log("application entry reached; initializing game state");
+    let font = load_ttf_font_from_bytes(include_bytes!(concat!(env!("OUT_DIR"), "/Oxanium-VF.ttf")))
+        .expect("failed to load bundled Oxanium font");
+    ui::set_font(font);
+    diagnostics::log("Oxanium game font loaded");
     let art = load_art();
     diagnostics::log("SVG art textures loaded");
     let mut sounds = SoundBank::load().await;
