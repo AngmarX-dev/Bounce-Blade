@@ -3,6 +3,7 @@ use std::{env, fs, path::PathBuf};
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     render_svg_assets();
+    render_font_asset();
 
     let host = env::var("HOST").unwrap_or_default();
     let target = env::var("TARGET").unwrap_or_default();
@@ -101,4 +102,42 @@ fn render_svg_assets() {
         let png = pixmap.encode_png().expect("encode SVG raster as PNG");
         fs::write(out.join(format!("{name}.png")), png).expect("write rendered SVG texture");
     }
+}
+
+
+fn render_font_asset() {
+    let input = "assets/fonts/Oxanium-VF.ttf.base64";
+    println!("cargo:rerun-if-changed={input}");
+    let encoded = fs::read_to_string(input).expect("read bundled Oxanium font");
+    let bytes = decode_base64(&encoded).expect("decode bundled Oxanium font");
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR is set"));
+    fs::write(out.join("Oxanium-VF.ttf"), bytes).expect("write bundled Oxanium font");
+}
+
+fn decode_base64(input: &str) -> Result<Vec<u8>, &'static str> {
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut buffer = 0u32;
+    let mut bits = 0u8;
+    for byte in input.bytes().filter(|byte| !byte.is_ascii_whitespace()) {
+        let value = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            b'=' => break,
+            _ => return Err("invalid base64 character in Oxanium font"),
+        };
+        buffer = (buffer << 6) | value as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((buffer >> bits) as u8);
+            buffer &= (1u32 << bits).wrapping_sub(1);
+        }
+    }
+    if output.is_empty() {
+        return Err("decoded Oxanium font is empty");
+    }
+    Ok(output)
 }
