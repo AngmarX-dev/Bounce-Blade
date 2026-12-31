@@ -4,6 +4,9 @@ mod diagnostics;
 mod audio;
 mod level;
 mod visual_style;
+mod ui;
+
+use ui::{Action as UiAction, Modal, UiState};
 
 use level::{load_campaign, Hazard, Level};
 use macroquad::prelude::*;
@@ -100,6 +103,8 @@ struct Game {
     hazards: Vec<HazardState>,
     bounces_left: i32,
     score: u32,
+    best_score: u32,
+    kills: u32,
     stage: u32,
     lives: u8,
     combo: u32,
@@ -126,6 +131,8 @@ impl Game {
             hazards: Vec::new(),
             bounces_left: 8,
             score: 0,
+            best_score: 0,
+            kills: 0,
             stage: 1,
             lives: 3,
             combo: 0,
@@ -219,6 +226,8 @@ impl Game {
             return;
         }
         self.screen = Screen::Playing;
+        self.score = 0;
+        self.kills = 0;
         self.lives = 3;
         self.combo = 0;
         self.load_stage();
@@ -311,7 +320,9 @@ impl Game {
                 enemy.hp = enemy.hp.saturating_sub(1);
                 if enemy.hp == 0 {
                     enemy.alive = false;
+                    self.kills += 1;
                     self.score += 100 + self.combo * 5;
+                    self.best_score = self.best_score.max(self.score);
                 }
                 self.combo += 1;
                 self.velocity.x = -self.velocity.x;
@@ -398,7 +409,7 @@ impl Game {
         }
     }
 
-    fn draw(&self, background: &Texture2D, art: &Art) {
+    fn draw(&self, background: &Texture2D, art: &Art, ui_state: &UiState) {
         let width = screen_width();
         let height = screen_height();
         clear_background(BG);
@@ -421,11 +432,7 @@ impl Game {
 
         match self.screen {
             Screen::Menu => {
-                center("BOUNCE", height * 0.30, 72.0, WHITE);
-                center("BLADE", height * 0.42, 72.0, CYAN);
-                center("R E F O R G E D", height * 0.50, 22.0, GOLD);
-                button("START CAMPAIGN", height * 0.68);
-                center("100 LEVELS  •  MOUSE / TOUCH / KEYBOARD", height - 42.0, 18.0, GRAY);
+                ui::draw_main_menu(ui_state, self.stage, self.best_score);
             }
             _ => {
                 draw_line(66.0, 34.0, 66.0, height - 34.0, 5.0, Color::new(0.10, 0.46, 0.62, 0.32));
@@ -476,30 +483,11 @@ impl Game {
                     }
                 }
 
-                draw_text(&format!("SCORE {:06}", self.score), 28.0, 34.0, 24.0, WHITE);
-                center(&format!("LEVEL {:03}", self.stage), 34.0, 22.0, CYAN);
-                draw_text(&format!("LIVES {}", self.lives), width - 145.0, 34.0, 22.0, PINK);
-                if self.screen == Screen::Playing {
-                    draw_circle(width - 38.0, 38.0, 23.0, Color::new(0.02, 0.18, 0.25, 0.92));
-                    draw_circle_lines(width - 38.0, 38.0, 23.0, 2.0, CYAN);
-                    draw_rectangle(width - 46.0, 27.0, 5.0, 22.0, WHITE);
-                    draw_rectangle(width - 35.0, 27.0, 5.0, 22.0, WHITE);
-                }
+                ui::draw_hud(self.stage, self.score, self.lives, width);
                 draw_text(&format!("BOUNCES {}", self.bounces_left), 28.0, height - 48.0, 18.0, GOLD);
                 draw_text(&format!("COMBO x{}", self.combo), 28.0, height - 24.0, 19.0, GOLD);
 
-                if self.screen != Screen::Playing {
-                    let (title, subtitle) = match self.screen {
-                        Screen::Paused => ("PAUSED", "Tap / P to resume"),
-                        Screen::Lost => ("BLADE LOST", "Tap / ENTER to retry"),
-                        Screen::Won => ("LEVEL CLEARED", "Tap / ENTER for next level"),
-                        Screen::CampaignComplete => ("CAMPAIGN COMPLETE", "All 100 levels cleared"),
-                        _ => ("", ""),
-                    };
-                    draw_rectangle(0.0, 0.0, width, height, Color::new(0.01, 0.02, 0.05, 0.78));
-                    center(title, height * 0.46, 48.0, CYAN);
-                    center(subtitle, height * 0.55, 21.0, WHITE);
-                }
+                // Pause, victory and defeat are rendered by the shared reference UI layer.
             }
         }
     }
@@ -549,6 +537,7 @@ async fn main() {
     );
     background.set_filter(FilterMode::Linear);
     diagnostics::log(&format!("background texture initialized ({}x{})", background.width(), background.height()));
+    let mut ui_state = UiState::default();
     let mut last_heartbeat = std::time::Instant::now();
     diagnostics::log("entering main event loop");
 
@@ -572,67 +561,90 @@ async fn main() {
             last_heartbeat = std::time::Instant::now();
         }
         let dt = get_frame_time().min(0.033);
-        if is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::P) {
-            game.screen = match game.screen {
-                Screen::Playing => Screen::Paused,
-                Screen::Paused => Screen::Playing,
-                other => other,
-            };
-        }
-
         if game.screen == Screen::Menu {
-            let (_, y) = mouse_position();
-            if (is_mouse_button_pressed(MouseButton::Left) && y > screen_height() * 0.58 && y < screen_height() * 0.8)
-                || is_key_pressed(KeyCode::Enter)
-                || is_key_pressed(KeyCode::Space)
-            {
-                game.start();
-                sounds.play_launch();
-            }
-        } else if game.screen == Screen::Paused {
+            if is_key_pressed(KeyCode::Escape) { ui::request_exit(&mut ui_state); }
             if is_mouse_button_pressed(MouseButton::Left) {
-                game.screen = Screen::Playing;
+                let (x, y) = mouse_position();
+                match ui::click(&mut ui_state, vec2(x, y), game.stage) {
+                    UiAction::Play(stage) => { game.stage = stage; game.start(); sounds.play_launch(); }
+                    UiAction::Exit => break,
+                    _ => {}
+                }
             }
-        } else if game.screen == Screen::Lost {
-            if is_mouse_button_pressed(MouseButton::Left) || is_key_pressed(KeyCode::Enter) {
+            if ui_state.modal == Modal::None && (is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space)) {
                 game.start();
                 sounds.play_launch();
             }
-        } else if game.screen == Screen::Won {
-            if is_mouse_button_pressed(MouseButton::Left) || is_key_pressed(KeyCode::Enter) {
-                game.stage += 1;
-                game.start();
-                sounds.play_launch();
+        } else if game.screen == Screen::Playing {
+            if is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::P) {
+                game.screen = Screen::Paused;
+                ui::request_pause(&mut ui_state);
             }
-        } else if game.screen == Screen::CampaignComplete {
-            if is_mouse_button_pressed(MouseButton::Left) || is_key_pressed(KeyCode::Enter) {
-                game.stage = 1;
-                game.score = 0;
-                game.screen = Screen::Menu;
-            }
-        } else {
-            if game.screen == Screen::Playing && is_mouse_button_pressed(MouseButton::Left) {
+            if is_mouse_button_pressed(MouseButton::Left) {
                 let (x, y) = mouse_position();
                 if x >= screen_width() - 82.0 && y <= 82.0 {
                     game.screen = Screen::Paused;
+                    ui::request_pause(&mut ui_state);
                 }
             }
             let previous_score = game.score;
             let previous_screen = game.screen;
             game.update(dt);
             if game.score > previous_score {
-                if game.score - previous_score >= 75 {
-                    sounds.play_target_hit();
-                } else {
-                    sounds.play_ricochet();
-                }
+                if game.score - previous_score >= 75 { sounds.play_target_hit(); }
+                else { sounds.play_ricochet(); }
             }
             if previous_screen == Screen::Playing && game.screen == Screen::Won {
                 sounds.play_sector_clear();
+                ui::request_victory(&mut ui_state);
+            }
+            if previous_screen == Screen::Playing && game.screen == Screen::Lost {
+                ui::request_defeat(&mut ui_state);
+            }
+        } else if game.screen == Screen::Paused {
+            if is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::P) {
+                game.screen = Screen::Playing;
+                ui_state.modal = Modal::None;
+            }
+            if is_mouse_button_pressed(MouseButton::Left) {
+                let (x, y) = mouse_position();
+                match ui::click(&mut ui_state, vec2(x, y), game.stage) {
+                    UiAction::Resume => game.screen = Screen::Playing,
+                    UiAction::Restart => { game.start(); sounds.play_launch(); },
+                    UiAction::Quit => { game.screen = Screen::Menu; ui_state.modal = Modal::None; },
+                    _ => {}
+                }
+            }
+        } else if game.screen == Screen::Lost || game.screen == Screen::Won {
+            if is_key_pressed(KeyCode::Enter) {
+                if game.screen == Screen::Won { game.stage += 1; }
+                game.start();
+                ui_state.modal = Modal::None;
+                sounds.play_launch();
+            }
+            if is_mouse_button_pressed(MouseButton::Left) {
+                let (x, y) = mouse_position();
+                match ui::click(&mut ui_state, vec2(x, y), game.stage) {
+                    UiAction::Restart => { game.start(); sounds.play_launch(); },
+                    UiAction::Next => { game.stage += 1; game.start(); sounds.play_launch(); },
+                    UiAction::Quit => { game.screen = Screen::Menu; ui_state.modal = Modal::None; },
+                    _ => {}
+                }
+            }
+        } else if game.screen == Screen::CampaignComplete {
+            if is_mouse_button_pressed(MouseButton::Left) || is_key_pressed(KeyCode::Enter) {
+                game.stage = 1;
+                game.score = 0;
+                game.screen = Screen::Menu;
+                ui_state.modal = Modal::None;
             }
         }
 
-        game.draw(&background, &art);
+        if ui_state.notice > 0.0 { ui_state.notice = (ui_state.notice - dt).max(0.0); }
+        game.draw(&background, &art, &ui_state);
+        if game.screen != Screen::Menu && ui_state.modal != Modal::None {
+            ui::draw_modal(ui_state.modal, game.stage, game.score, game.kills, game.best_score, game.time, &ui_state);
+        }
         next_frame().await;
     }
 }
