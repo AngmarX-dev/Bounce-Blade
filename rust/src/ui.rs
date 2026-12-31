@@ -26,6 +26,7 @@ pub fn draw_game_text(value: &str, x: f32, y: f32, size: f32, color: Color) {
                 font_scale: 1.0,
                 font_scale_aspect: 1.0,
                 color,
+                ..Default::default()
             });
         } else {
             draw_text(value, x, y, size, color);
