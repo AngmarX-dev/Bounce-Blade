@@ -158,7 +158,7 @@ impl Game {
                     rand::gen_range(width * 0.40, width * 0.90),
                     rand::gen_range(100.0_f32.min(height * 0.25), (height - 100.0).max(height * 0.75)),
                 ),
-                velocity: vec2(rand::gen_range(-100.0, 100.0), rand::gen_range(-100.0, 100.0)),
+                velocity: vec2(rand::gen_range(-50.0, 50.0), rand::gen_range(-50.0, 50.0)),
                 radius: 22.0,
                 hp,
                 max_hp: hp,
@@ -200,11 +200,12 @@ impl Game {
         for _ in 0..10 {
             let angle = rand::gen_range(0.0, std::f32::consts::TAU);
             let speed = rand::gen_range(100.0, 300.0);
+            let lifetime = rand::gen_range(0.5, 1.0);
             self.particles.push(Particle {
                 p: position,
                 velocity: vec2(angle.cos(), angle.sin()) * speed,
-                life: 0.8,
-                max_life: 0.8,
+                life: lifetime,
+                max_life: lifetime,
                 radius: rand::gen_range(2.0, 5.0),
                 color,
             });
