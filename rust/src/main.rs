@@ -415,7 +415,7 @@ async fn main() {
     diagnostics::log("application entry reached; initializing game state");
     let art = load_art();
     diagnostics::log("SVG art textures loaded");
-    let sounds = SoundBank::load().await;
+    let mut sounds = SoundBank::load().await;
     let decoded_background = image::load_from_memory(include_bytes!("../assets/art/arena_background.jpg"))
         .expect("failed to decode bundled arena background")
         .to_rgba8();
@@ -429,6 +429,7 @@ async fn main() {
 
     loop {
         let dt = get_frame_time().min(0.05);
+        sounds.configure(ui_state.sfx_enabled, ui_state.master_volume);
         if last_heartbeat.elapsed() >= std::time::Duration::from_secs(5) {
             diagnostics::log(&format!("heartbeat: screen={:?}, stage={}, fps={}", game.screen as u8, game.stage, get_fps()));
             last_heartbeat = std::time::Instant::now();
