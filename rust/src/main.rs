@@ -151,7 +151,7 @@ impl Game {
         self.pointer_y = self.shield_y;
 
         let count = 5 + self.stage * 2;
-        let hp = 1 + (self.stage / 3).min(8) as u8;
+        let hp = (1 + self.stage / 3).min(u8::MAX as u32) as u8;
         for _ in 0..count {
             self.enemies.push(Enemy {
                 p: vec2(
