@@ -150,8 +150,8 @@ impl Game {
         self.shield_y = height * 0.5;
         self.pointer_y = self.shield_y;
 
-        let count = 5 + self.stage * 2;
-        let hp = (1 + self.stage / 3).min(u8::MAX as u32) as u8;
+        let count = enemies_for_stage(self.stage);
+        let hp = enemy_hp_for_stage(self.stage);
         for _ in 0..count {
             self.enemies.push(Enemy {
                 p: vec2(
@@ -401,6 +401,29 @@ impl Game {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum GameEvent { None, Launch, Hit, Catch, Miss, Win, Lose }
+
+fn enemies_for_stage(stage: u32) -> u32 { 5 + stage * 2 }
+fn enemy_hp_for_stage(stage: u32) -> u8 { (1 + stage / 3).min(u8::MAX as u32) as u8 }
+
+#[cfg(test)]
+mod reference_rule_tests {
+    use super::{enemy_hp_for_stage, enemies_for_stage};
+
+    #[test]
+    fn stage_enemy_count_matches_reference_formula() {
+        assert_eq!(enemies_for_stage(1), 7);
+        assert_eq!(enemies_for_stage(5), 15);
+        assert_eq!(enemies_for_stage(10), 25);
+    }
+
+    #[test]
+    fn enemy_health_increases_every_three_stages() {
+        assert_eq!(enemy_hp_for_stage(1), 1);
+        assert_eq!(enemy_hp_for_stage(3), 2);
+        assert_eq!(enemy_hp_for_stage(6), 3);
+        assert_eq!(enemy_hp_for_stage(9), 4);
+    }
+}
 
 fn conf() -> Conf {
     Conf {
