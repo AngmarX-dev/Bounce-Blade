@@ -41,22 +41,19 @@ jobs:
       - name: Build Android APK with Macroquad toolchain
         run: |
           docker pull notfl3/cargo-apk
-          docker run --rm \\
-            -v "${GITHUB_WORKSPACE}/rust:/root/src" \\
-            -w /root/src \\
-            notfl3/cargo-apk bash -lc ' \\
-              SDKMANAGER="$(find /opt/android-sdk-linux -type f -name sdkmanager -print -quit)"; \\
-              if [ -z "$SDKMANAGER" ]; then echo "Android SDK manager was not found in the build image."; exit 1; fi; \\
-              yes | "$SDKMANAGER" --sdk_root=/opt/android-sdk-linux "platforms;android-35"; \\
-              test -s /opt/android-sdk-linux/platforms/android-35/android.jar; \\
-              rustup update stable && \\
-              rustup default stable && \\
-              rustup target add aarch64-linux-android && \\
-              rustup target list --installed && \\
-              rustc --version && cargo --version && \\
-              cargo install cargo-apk --locked --force && \\
-              cargo quad-apk build --release \\
-            '
+          docker run --rm -v "${GITHUB_WORKSPACE}/rust:/root/src" -w /root/src notfl3/cargo-apk bash -lc '
+            SDKMANAGER="$(find /opt/android-sdk-linux -type f -name sdkmanager -print -quit)";
+            if [ -z "$SDKMANAGER" ]; then echo "Android SDK manager was not found in the build image."; exit 1; fi;
+            yes | "$SDKMANAGER" --sdk_root=/opt/android-sdk-linux "platforms;android-35" &&
+            test -s /opt/android-sdk-linux/platforms/android-35/android.jar &&
+            rustup update stable &&
+            rustup default stable &&
+            rustup target add aarch64-linux-android &&
+            rustup target list --installed &&
+            rustc --version && cargo --version &&
+            cargo install cargo-apk --locked --force &&
+            cargo quad-apk build --release
+          '
       - name: Verify Android APK
         shell: bash
         run: |
