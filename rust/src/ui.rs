@@ -44,9 +44,23 @@ impl Default for UiState {
 }
 
 fn panel(x: f32, y: f32, w: f32, h: f32, accent: Color) {
-    draw_rectangle(x, y, w, h, Color::new(0.015, 0.045, 0.085, 0.91));
-    draw_rectangle_lines(x, y, w, h, 1.5, Color::new(accent.r, accent.g, accent.b, 0.72));
-    draw_rectangle(x + 12.0, y + 9.0, w - 24.0, 2.0, Color::new(accent.r, accent.g, accent.b, 0.55));
+    let fill=Color::new(0.015,0.045,0.085,0.91);
+    let edge=Color::new(accent.r,accent.g,accent.b,0.72);
+    let cut=12.0;
+    draw_rectangle(x,y,w,h,fill);
+    draw_triangle(vec2(x,y),vec2(x+cut,y),vec2(x,y+cut),BG);
+    draw_triangle(vec2(x+w,y),vec2(x+w-cut,y),vec2(x+w,y+cut),BG);
+    draw_triangle(vec2(x,y+h),vec2(x+cut,y+h),vec2(x,y+h-cut),BG);
+    draw_triangle(vec2(x+w,y+h),vec2(x+w-cut,y+h),vec2(x+w,y+h-cut),BG);
+    draw_line(x+cut,y,x+w-cut,y,1.5,edge);
+    draw_line(x+w-cut,y,x+w,y+cut,1.5,edge);
+    draw_line(x+w,y+cut,x+w,y+h-cut,1.5,edge);
+    draw_line(x+w,y+h-cut,x+w-cut,y+h,1.5,edge);
+    draw_line(x+w-cut,y+h,x+cut,y+h,1.5,edge);
+    draw_line(x+cut,y+h,x,y+h-cut,1.5,edge);
+    draw_line(x,y+h-cut,x,y+cut,1.5,edge);
+    draw_line(x,y+cut,x+cut,y,1.5,edge);
+    draw_rectangle(x+12.0,y+9.0,w-24.0,2.0,Color::new(accent.r,accent.g,accent.b,0.55));
 }
 
 fn text_center(label: &str, rect: Rect, size: f32, color: Color) {
