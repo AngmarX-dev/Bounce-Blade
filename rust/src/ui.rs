@@ -8,6 +8,7 @@ pub enum Modal {
     Settings,
     ConfirmExit,
     Shop,
+    Challenge,
     Pause,
     Victory,
     Defeat,
@@ -179,7 +180,7 @@ pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, c
     let h = screen_height();
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.005,0.012,0.025,0.82));
     let mw = (w * 0.78).min(760.0);
-    let mh = match modal { Modal::StageSelect => 500.0, Modal::Settings => 430.0, Modal::Victory | Modal::Defeat => 470.0, _ => 360.0 };
+    let mh = match modal { Modal::StageSelect => 500.0, Modal::Settings => 430.0, Modal::Challenge => 420.0, Modal::Victory | Modal::Defeat => 470.0, _ => 360.0 };
     let x = (w-mw)*0.5;
     let y = (h-mh)*0.5;
     let accent = if modal == Modal::Defeat { RED } else if modal == Modal::Victory { CYAN } else { CYAN };
@@ -234,6 +235,13 @@ pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, c
             label("The reference shows the shop entry only.",x+42.0,y+150.0,19.0,WHITE);
             label("Purchases are disabled until a real item catalog exists.",x+42.0,y+185.0,16.0,GRAY);
             button("CLOSE",Rect::new(x+mw-190.0,y+mh-82.0,140.0,48.0),CYAN,false);
+        }
+        Modal::Challenge => {
+            label("DEAD ORBIT // CHALLENGE",x+34.0,y+60.0,27.0,PINK);
+            label("08d 23h 15m REMAINING",x+42.0,y+112.0,16.0,CYAN);
+            label("Achieve a 3-match win streak",x+48.0,y+180.0,18.0,WHITE);
+            label("Eliminate multiple targets with explosives (x10)",x+48.0,y+232.0,16.0,WHITE);
+            button("BACK",Rect::new(x+mw-190.0,y+mh-82.0,140.0,48.0),CYAN,false);
         }
         Modal::Pause => {
             text_center("PAUSE",Rect::new(x,y+38.0,mw,55.0),32.0,CYAN);
@@ -297,7 +305,7 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
             if inside(x+mw*0.5-175.0,y+mh-98.0,165.0,72.0) {ui.modal=Modal::None; return Action::Exit;}
             if inside(x+mw*0.5+10.0,y+mh-98.0,165.0,72.0) {ui.modal=Modal::None;}
         }
-        Modal::Shop => { if inside(x+mw-210.0,y+mh-95.0,170.0,70.0) || inside(x+mw-70.0,y+10.0,60.0,60.0) {ui.modal=Modal::None;} }
+        Modal::Shop | Modal::Challenge => { if inside(x+mw-210.0,y+mh-95.0,170.0,70.0) || inside(x+mw-70.0,y+10.0,60.0,60.0) {ui.modal=Modal::None;} }
         Modal::Pause => {
             if inside(x+mw*0.5-170.0,y+112.0,340.0,62.0) {ui.modal=Modal::None;return Action::Resume;}
             if inside(x+mw*0.5-170.0,y+177.0,340.0,62.0) {ui.modal=Modal::None;return Action::Restart;}
@@ -315,8 +323,8 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
             let sx=w/1280.0; let sy=h/720.0; let s=sx.min(sy);
             let ox=(w-1280.0*s)*0.5; let oy=(h-720.0*s)*0.5;
             let b=|bx:f32,by:f32,bw:f32,bh:f32| inside(ox+bx*s,oy+by*s,bw*s,bh*s);
-            if b(1173.0,43.0,68.0,42.0) {ui.modal=Modal::Shop;}
-            else if b(48.0,205.0,260.0,42.0) {ui.modal=Modal::Shop;}
+            if b(1173.0,43.0,68.0,42.0) || b(1125.0,43.0,42.0,42.0) {ui.modal=Modal::Shop;}
+            else if b(48.0,205.0,260.0,42.0) {ui.modal=Modal::Challenge;}
             else if b(865.0,380.0,386.0,54.0) {ui.modal=Modal::StageSelect;}
             else if b(865.0,444.0,386.0,54.0) {ui.modal=Modal::Settings;}
             else if b(865.0,508.0,386.0,68.0) {return Action::Play(stage.max(1));}
