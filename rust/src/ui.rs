@@ -119,91 +119,138 @@ fn heart(x: f32, y: f32, s: f32, color: Color) {
     draw_triangle(vec2(x-9.0*s,y),vec2(x+9.0*s,y),vec2(x,y+12.0*s),color);
 }
 
-pub fn draw_main_menu(ui: &UiState, stage: u32, best_score: u32) {
+fn menu_transform() -> (f32, f32, f32) {
     let w = screen_width();
     let h = screen_height();
-    let sx = w / 1280.0;
-    let sy = h / 720.0;
-    let s = sx.min(sy);
-    let ox = (w - 1280.0 * s) * 0.5;
-    let oy = (h - 720.0 * s) * 0.5;
-    let p = |x: f32, y: f32, rw: f32, rh: f32| Rect::new(ox + x * s, oy + y * s, rw * s, rh * s);
+    // Match the reference's centered, max-width 1400px screen instead of
+    // stretching a 1280px layout across ultrawide/high-resolution displays.
+    let s = (h / 720.0).min(w.min(1400.0) / 1280.0);
+    ((w - 1280.0 * s) * 0.5, (h - 720.0 * s) * 0.5, s)
+}
 
-    draw_rectangle(0.0, 0.0, w, h, Color::new(0.015, 0.025, 0.055, 0.40));
-    for x in 0..18 {
-        for y in 0..10 {
-            let xx = ox + x as f32 * 76.0 * s;
-            let yy = oy + y as f32 * 76.0 * s;
-            draw_circle_lines(xx, yy, 28.0 * s, 1.0, Color::new(0.05, 0.55, 0.68, 0.08));
+fn menu_button(label: &str, rect: Rect, primary: bool) {
+    let fill = if primary {
+        CYAN
+    } else {
+        Color::new(0.025, 0.085, 0.14, 0.94)
+    };
+    let edge = if primary { CYAN } else { Color::new(0.0, 0.60, 0.70, 0.95) };
+    draw_rectangle(rect.x, rect.y, rect.w, rect.h, fill);
+    draw_rectangle_lines(rect.x, rect.y, rect.w, rect.h, 1.5, edge);
+    let cut = if primary { 18.0 } else { 12.0 };
+    draw_triangle(
+        vec2(rect.x, rect.y),
+        vec2(rect.x + cut, rect.y),
+        vec2(rect.x, rect.y + cut),
+        BG,
+    );
+    draw_triangle(
+        vec2(rect.x + rect.w, rect.y + rect.h),
+        vec2(rect.x + rect.w - cut, rect.y + rect.h),
+        vec2(rect.x + rect.w, rect.y + rect.h - cut),
+        BG,
+    );
+    text_center(
+        label,
+        rect,
+        if primary { 25.0 } else { 20.0 },
+        if primary { BG } else { WHITE },
+    );
+}
+
+pub fn draw_main_menu(ui: &UiState, _stage: u32, _best_score: u32) {
+    let w = screen_width();
+    let h = screen_height();
+    let (ox, oy, s) = menu_transform();
+    let p = |x: f32, y: f32, rw: f32, rh: f32| {
+        Rect::new(ox + x * s, oy + y * s, rw * s, rh * s)
+    };
+    let px = |x: f32| ox + x * s;
+    let py = |y: f32| oy + y * s;
+
+    // Reference background and restrained hexagonal overlay.
+    draw_rectangle(0.0, 0.0, w, h, Color::new(0.008, 0.025, 0.045, 0.96));
+    for x in 0..19 {
+        for y in 0..12 {
+            let xx = px(x as f32 * 76.0);
+            let yy = py(y as f32 * 62.0);
+            draw_circle_lines(xx, yy, 28.0 * s, 1.0 * s, Color::new(0.0, 0.75, 0.88, 0.055));
         }
     }
 
-    panel(p(28.0, 22.0, 330.0, 104.0).x, p(28.0, 22.0, 330.0, 104.0).y, 330.0*s, 104.0*s, CYAN);
-    avatar(ox + 76.0*s, oy + 73.0*s);
-    label("Xyra77", ox + 120.0*s, oy + 57.0*s, 25.0*s, WHITE);
-    label("COMMANDER", ox + 120.0*s, oy + 82.0*s, 14.0*s, CYAN);
-    draw_rectangle(ox + 120.0*s, oy + 96.0*s, 190.0*s, 5.0*s, Color::new(0.10,0.20,0.26,1.0));
-    draw_rectangle(ox + 120.0*s, oy + 96.0*s, 122.0*s, 5.0*s, GOLD);
+    // Top HUD: player identity on the left, resources and shop on the right.
+    avatar(px(96.0), py(64.0));
+    label("Xyra77", px(144.0), py(58.0), 25.0 * s, WHITE);
+    label("COMMANDER", px(144.0), py(79.0), 13.0 * s, Color::new(0.42, 0.62, 0.72, 1.0));
+    draw_rectangle(px(144.0), py(88.0), 200.0 * s, 6.0 * s, Color::new(0.05, 0.15, 0.21, 1.0));
+    draw_rectangle(px(144.0), py(88.0), 150.0 * s, 6.0 * s, GOLD);
 
-    panel(ox + 865.0*s, oy + 22.0*s, 386.0*s, 104.0*s, CYAN);
-    label("ENERGY", ox + 888.0*s, oy + 53.0*s, 13.0*s, GRAY);
-    lightning(ox+888.0*s,oy+63.0*s,s,CYAN);
-    label("23", ox + 912.0*s, oy + 84.0*s, 24.0*s, CYAN);
-    label("CRYSTALS", ox + 1002.0*s, oy + 53.0*s, 13.0*s, GRAY);
-    diamond(ox+1004.0*s,oy+65.0*s,s,GOLD);
-    label("135", ox + 1028.0*s, oy + 84.0*s, 24.0*s, GOLD);
-    button("+", p(1125.0, 43.0, 42.0, 42.0), CYAN, false);
-    button("SHOP", p(1173.0, 43.0, 68.0, 42.0), GOLD, false);
-    cart(ox+1177.0*s,oy+55.0*s,s,GOLD);
+    lightning(px(790.0), py(42.0), s, CYAN);
+    label("23", px(818.0), py(72.0), 23.0 * s, CYAN);
+    diamond(px(916.0), py(47.0), s, GOLD);
+    label("135", px(940.0), py(72.0), 23.0 * s, GOLD);
+    label("+", px(1047.0), py(72.0), 29.0 * s, CYAN);
 
-    panel(ox + 28.0*s, oy + 151.0*s, 305.0*s, 145.0*s, PINK);
-    label("DEAD ORBIT", ox + 50.0*s, oy + 188.0*s, 23.0*s, WHITE);
-    button("▶  CHALLENGE", p(48.0, 205.0, 260.0, 42.0), PINK, false);
-    label("08d 23h 15m", ox + 185.0*s, oy + 280.0*s, 15.0*s, CYAN);
+    let shop = p(1080.0, 40.0, 136.0, 48.0);
+    draw_rectangle(shop.x, shop.y, shop.w, shop.h, Color::new(0.0, 0.94, 1.0, 0.045));
+    draw_rectangle_lines(shop.x, shop.y, shop.w, shop.h, 1.5 * s, CYAN);
+    cart(px(1092.0), py(51.0), 0.82 * s, CYAN);
+    label("SHOP", px(1125.0), py(70.0), 17.0 * s, CYAN);
 
-    panel(ox + 28.0*s, oy + 311.0*s, 305.0*s, 164.0*s, CYAN);
-    label("TASKS", ox + 50.0*s, oy + 346.0*s, 20.0*s, CYAN);
-    label("Achieve a 3-match win streak", ox + 50.0*s, oy + 380.0*s, 14.0*s, WHITE);
-    draw_rectangle(ox + 50.0*s, oy + 391.0*s, 255.0*s, 5.0*s, Color::new(0.08,0.17,0.23,1.0));
-    draw_rectangle(ox + 50.0*s, oy + 391.0*s, 168.0*s, 5.0*s, CYAN);
-    label("Eliminate multiple targets with", ox + 50.0*s, oy + 425.0*s, 13.0*s, WHITE);
-    label("explosives (x10)", ox + 50.0*s, oy + 443.0*s, 13.0*s, WHITE);
-    draw_rectangle(ox + 50.0*s, oy + 454.0*s, 255.0*s, 5.0*s, Color::new(0.08,0.17,0.23,1.0));
-    draw_rectangle(ox + 50.0*s, oy + 454.0*s, 255.0*s, 5.0*s, GOLD);
+    // Left column: three separate panels with the same compact proportions
+    // and vertical rhythm as .left-panels in the supplied HTML.
+    let left_x = 64.0;
+    let left_w = 380.0;
+    panel(px(left_x), py(194.0), left_w * s, 120.0 * s, PINK);
+    label("Dead Orbit", px(88.0), py(239.0), 27.0 * s, WHITE);
+    label("▶  CHALLENGE", px(88.0), py(266.0), 14.0 * s, GOLD);
+    label("08d 23h 15m", px(310.0), py(299.0), 13.0 * s, CYAN);
 
-    panel(ox + 28.0*s, oy + 490.0*s, 305.0*s, 196.0*s, GOLD);
-    label("▶  SEASON 4", ox + 50.0*s, oy + 530.0*s, 18.0*s, GOLD);
-    label("New enemies. Unstable tech.", ox + 50.0*s, oy + 568.0*s, 16.0*s, WHITE);
-    label("Classified operations.", ox + 50.0*s, oy + 594.0*s, 16.0*s, WHITE);
-    label("Adapt or be erased.", ox + 50.0*s, oy + 620.0*s, 16.0*s, WHITE);
+    panel(px(left_x), py(338.0), left_w * s, 160.0 * s, CYAN);
+    label("TASKS", px(88.0), py(371.0), 14.0 * s, Color::new(0.42, 0.62, 0.72, 1.0));
+    label("Achieve a 3-match win streak", px(88.0), py(405.0), 15.0 * s, WHITE);
+    draw_rectangle(px(88.0), py(416.0), 332.0 * s, 4.0 * s, Color::new(0.04, 0.13, 0.19, 1.0));
+    draw_rectangle(px(88.0), py(416.0), 219.0 * s, 4.0 * s, CYAN);
+    label("Eliminate multiple targets with", px(88.0), py(451.0), 14.0 * s, WHITE);
+    label("explosives (x10)", px(88.0), py(469.0), 14.0 * s, WHITE);
+    draw_rectangle(px(88.0), py(479.0), 332.0 * s, 4.0 * s, Color::new(0.04, 0.13, 0.19, 1.0));
+    draw_rectangle(px(88.0), py(479.0), 332.0 * s, 4.0 * s, GOLD);
 
-    let cx = ox + 640.0*s;
-    let cy = oy + 375.0*s;
-    draw_circle(cx, cy, 150.0*s, Color::new(0.0,0.45,0.65,0.06));
-    draw_circle_lines(cx, cy, 150.0*s, 2.0*s, Color::new(0.1,0.8,0.95,0.12));
-    draw_circle_lines(cx, cy, 115.0*s, 1.0*s, Color::new(0.1,0.8,0.95,0.10));
-    avatar(cx, cy - 18.0*s);
+    panel(px(left_x), py(522.0), left_w * s, 110.0 * s, GOLD);
+    label("▶  SEASON 4", px(88.0), py(557.0), 15.0 * s, GOLD);
+    label("New enemies. Unstable tech.", px(88.0), py(582.0), 17.0 * s, WHITE);
+    label("Classified operations.", px(88.0), py(603.0), 17.0 * s, WHITE);
+    label("Adapt or be erased.", px(88.0), py(624.0), 17.0 * s, WHITE);
 
-    panel(ox + 865.0*s, oy + 151.0*s, 386.0*s, 205.0*s, CYAN);
-    draw_circle(ox + 900.0*s, oy + 188.0*s, 13.0*s, GOLD);
-    text_center("!", Rect::new(ox + 887.0*s, oy + 175.0*s, 26.0*s, 26.0*s), 19.0*s, BG);
-    label("HIGH-LEVEL PROTOCOL ENGAGED.", ox + 926.0*s, oy + 190.0*s, 14.0*s, WHITE);
-    label("Command authority confirmed.", ox + 926.0*s, oy + 216.0*s, 14.0*s, WHITE);
-    label("Ready for tasking.", ox + 926.0*s, oy + 242.0*s, 14.0*s, WHITE);
-    label("APEX", ox + 926.0*s, oy + 294.0*s, 30.0*s, CYAN);
-    label("PARAGON", ox + 926.0*s, oy + 326.0*s, 17.0*s, GOLD);
+    // Quiet central profile silhouette, as in the HTML flex middle section.
+    let cx = px(640.0);
+    let cy = py(408.0);
+    draw_circle(cx, cy, 104.0 * s, Color::new(0.0, 0.55, 0.72, 0.035));
+    draw_circle_lines(cx, cy, 104.0 * s, 1.5 * s, Color::new(0.0, 0.75, 0.88, 0.075));
+    draw_circle(cx, cy - 24.0 * s, 29.0 * s, Color::new(0.40, 0.72, 0.82, 0.10));
+    draw_ellipse(cx, cy + 48.0 * s, 57.0 * s, 38.0 * s, 0.0, Color::new(0.40, 0.72, 0.82, 0.08));
 
-    button("STAGE SELECT", p(865.0, 380.0, 386.0, 54.0), CYAN, false);
-    button("SETTINGS", p(865.0, 444.0, 386.0, 54.0), CYAN, false);
-    button("▶  PLAY", p(865.0, 508.0, 386.0, 68.0), GOLD, true);
-    label(&format!("CURRENT STAGE {:02}   •   BEST SCORE {}", stage, best_score), ox + 865.0*s, oy + 620.0*s, 14.0*s, GRAY);
+    // Right column: compact Apex panel followed by the original 260px action
+    // buttons; avoid the oversized full-width controls that caused collisions.
+    panel(px(836.0), py(232.0), 380.0 * s, 100.0 * s, CYAN);
+    draw_circle(px(868.0), py(265.0), 14.0 * s, GOLD);
+    text_center("!", p(854.0, 251.0, 28.0, 28.0), 20.0 * s, BG);
+    label("High-Level Protocol", px(892.0), py(260.0), 13.0 * s, WHITE);
+    label("Engaged. Command authority", px(892.0), py(279.0), 13.0 * s, WHITE);
+    label("confirmed. Ready for tasking.", px(892.0), py(298.0), 13.0 * s, WHITE);
+    label("Apex", px(1110.0), py(269.0), 25.0 * s, WHITE);
+    label("PARAGON", px(1092.0), py(293.0), 13.0 * s, GOLD);
+
+    menu_button("STAGE SELECT", p(956.0, 364.0, 260.0, 58.0), false);
+    menu_button("SETTINGS", p(956.0, 438.0, 260.0, 58.0), false);
+    menu_button("▶  PLAY", p(956.0, 512.0, 260.0, 72.0), true);
 
     if ui.notice > 0.0 {
-        panel(ox + 460.0*s, oy + 620.0*s, 360.0*s, 48.0*s, GOLD);
-        text_center("FEATURE ACCESS NOT AVAILABLE", p(460.0, 620.0, 360.0, 48.0), 14.0*s, GOLD);
+        let notice = p(460.0, 650.0, 360.0, 42.0);
+        panel(notice.x, notice.y, notice.w, notice.h, GOLD);
+        text_center("FEATURE ACCESS NOT AVAILABLE", notice, 13.0 * s, GOLD);
     }
 }
-
 pub fn draw_hud(stage: u32, score: u32, lives: u8, width: f32) {
     panel(20.0, 16.0, 320.0, 60.0, CYAN);
     label("STAGE", 38.0, 40.0, 12.0, GRAY);
@@ -366,14 +413,21 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
             if inside(x+mw*0.5+10.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Quit;}
         }
         Modal::None => {
-            let sx=w/1280.0; let sy=h/720.0; let s=sx.min(sy);
-            let ox=(w-1280.0*s)*0.5; let oy=(h-720.0*s)*0.5;
-            let b=|bx:f32,by:f32,bw:f32,bh:f32| inside(ox+bx*s,oy+by*s,bw*s,bh*s);
-            if b(1173.0,43.0,68.0,42.0) || b(1125.0,43.0,42.0,42.0) {ui.modal=Modal::Shop;}
-            else if b(48.0,205.0,260.0,42.0) {ui.modal=Modal::Challenge;}
-            else if b(865.0,380.0,386.0,54.0) {ui.modal=Modal::StageSelect;}
-            else if b(865.0,444.0,386.0,54.0) {ui.modal=Modal::Settings;}
-            else if b(865.0,508.0,386.0,68.0) {return Action::Play(stage.max(1));}
+            let (ox, oy, s) = menu_transform();
+            let b = |bx: f32, by: f32, bw: f32, bh: f32| {
+                inside(ox + bx * s, oy + by * s, bw * s, bh * s)
+            };
+            if b(1040.0, 40.0, 176.0, 48.0) {
+                ui.modal = Modal::Shop;
+            } else if b(64.0, 194.0, 380.0, 120.0) {
+                ui.modal = Modal::Challenge;
+            } else if b(956.0, 364.0, 260.0, 58.0) {
+                ui.modal = Modal::StageSelect;
+            } else if b(956.0, 438.0, 260.0, 58.0) {
+                ui.modal = Modal::Settings;
+            } else if b(956.0, 512.0, 260.0, 72.0) {
+                return Action::Play(stage.max(1));
+            }
         }
     }
     Action::None
