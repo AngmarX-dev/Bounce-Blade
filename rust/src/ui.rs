@@ -64,6 +64,7 @@ pub struct UiState {
     pub sfx_enabled: bool,
     pub master_volume: f32,
     pub notice: f32,
+    pub result_elapsed: f32,
 }
 
 impl Default for UiState {
@@ -73,6 +74,7 @@ impl Default for UiState {
             sfx_enabled: true,
             master_volume: 0.75,
             notice: 0.0,
+            result_elapsed: 0.0,
         }
     }
 }
@@ -304,13 +306,18 @@ pub fn draw_hud(stage: u32, score: u32, lives: u8, width: f32) {
 
 pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, clear_time: f32, ui: &UiState) {
     if modal == Modal::None { return; }
+    let is_result = matches!(modal, Modal::Victory | Modal::Defeat);
+    if is_result && ui.result_elapsed < 1.0 { return; }
     let w = screen_width();
     let h = screen_height();
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.005,0.012,0.025,0.82));
     let mw = (w * 0.78).min(760.0);
     let mh = match modal { Modal::StageSelect => 500.0, Modal::Settings => 430.0, Modal::Challenge => 420.0, Modal::Victory | Modal::Defeat => 470.0, _ => 360.0 };
     let x = (w-mw)*0.5;
-    let y = (h-mh)*0.5;
+    let target_y = (h-mh)*0.5;
+    let slide_progress = if is_result { ((ui.result_elapsed - 1.0) / 0.62).clamp(0.0, 1.0) } else { 1.0 };
+    let eased_progress = 1.0 - (1.0 - slide_progress).powi(3);
+    let y = target_y + (h - target_y + mh + 24.0) * (1.0 - eased_progress);
     let accent = if modal == Modal::Defeat { RED } else if modal == Modal::Victory { CYAN } else { CYAN };
     panel(x, y, mw, mh, accent);
 
@@ -439,10 +446,12 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
             if inside(x+mw*0.5-170.0,y+242.0,340.0,62.0) {ui.modal=Modal::None;return Action::Quit;}
         }
         Modal::Victory => {
+            if ui.result_elapsed < 1.62 { return Action::None; }
             if inside(x+mw*0.5-175.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Restart;}
             if inside(x+mw*0.5+10.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Next;}
         }
         Modal::Defeat => {
+            if ui.result_elapsed < 1.62 { return Action::None; }
             if inside(x+mw*0.5-175.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Restart;}
             if inside(x+mw*0.5+10.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Quit;}
         }
@@ -468,6 +477,13 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
 }
 
 pub fn request_pause(ui: &mut UiState) { ui.modal=Modal::Pause; }
-pub fn request_victory(ui: &mut UiState) { ui.modal=Modal::Victory; }
-pub fn request_defeat(ui: &mut UiState) { ui.modal=Modal::Defeat; }
+pub fn request_victory(ui: &mut UiState) { ui.modal=Modal::Victory; ui.result_elapsed=0.0; }
+pub fn request_defeat(ui: &mut UiState) { ui.modal=Modal::Defeat; ui.result_elapsed=0.0; }
+pub fn update_result_animation(ui: &mut UiState, dt: f32) {
+    if matches!(ui.modal, Modal::Victory | Modal::Defeat) {
+        ui.result_elapsed += dt.max(0.0);
+    } else {
+        ui.result_elapsed = 0.0;
+    }
+}
 pub fn request_exit(ui: &mut UiState) { ui.modal=Modal::ConfirmExit; }
