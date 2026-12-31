@@ -98,7 +98,7 @@ fn panel(x: f32, y: f32, w: f32, h: f32, accent: Color) {
 }
 
 fn text_center(label: &str, rect: Rect, size: f32, color: Color) {
-    let m = measure_game_text(label, None, size as u16, 1.0);
+    let m = measure_game_text(label, size);
     draw_game_text(label, rect.x + (rect.w - m.width) * 0.5, rect.y + (rect.h + m.height) * 0.5 - 3.0, size, color);
 }
 
@@ -389,7 +389,7 @@ pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, c
                 draw_rectangle(x+mw*0.18,yy,3.0,38.0,accent);
                 label(name,x+mw*0.21,yy+25.0,17.0,WHITE);
                 let val = if !won && i==2 { format!("{}'{:02}\"", *value/60,*value%60) } else { value.to_string() };
-                let tw=measure_game_text(&val,None,18,1.0).width;
+                let tw=measure_game_text(&val,18.0).width;
                 label(&val,x+mw*0.79-tw,yy+25.0,18.0,WHITE);
             }
             if won {
