@@ -335,6 +335,10 @@ impl Game {
         let width = screen_width();
         let height = screen_height();
         clear_background(BG);
+        if self.screen == Screen::Menu {
+            ui::draw_main_menu(ui_state, self.stage, self.best_score);
+            return;
+        }
         draw_texture_ex(
             background,
             0.0,
@@ -355,11 +359,6 @@ impl Game {
             WHITE,
             DrawTextureParams { dest_size: Some(vec2(width, height)), ..Default::default() },
         );
-
-        if self.screen == Screen::Menu {
-            ui::draw_main_menu(ui_state, self.stage, self.best_score);
-            return;
-        }
 
         draw_line(30.0, 0.0, 30.0, height, 4.0, Color::new(0.0, 0.75, 0.95, 0.35));
         draw_ellipse(self.shield_x + 3.0, self.shield_y + 65.0, 20.0, 7.0, 0.0, Color::new(0.0,0.0,0.0,0.4));
