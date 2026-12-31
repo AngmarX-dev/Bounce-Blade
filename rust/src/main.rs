@@ -642,7 +642,7 @@ async fn main() {
 
         if ui_state.notice > 0.0 { ui_state.notice = (ui_state.notice - dt).max(0.0); }
         game.draw(&background, &art, &ui_state);
-        if game.screen != Screen::Menu && ui_state.modal != Modal::None {
+        if ui_state.modal != Modal::None {
             ui::draw_modal(ui_state.modal, game.stage, game.score, game.kills, game.best_score, game.time, &ui_state);
         }
         next_frame().await;
