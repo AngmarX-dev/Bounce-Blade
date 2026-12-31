@@ -70,10 +70,18 @@ fn text_center(label: &str, rect: Rect, size: f32, color: Color) {
 
 fn button(label: &str, rect: Rect, accent: Color, primary: bool) {
     let fill = if primary { Color::new(0.02, 0.28, 0.37, 0.96) } else { Color::new(0.02, 0.10, 0.16, 0.96) };
-    draw_rectangle(rect.x, rect.y, rect.w, rect.h, fill);
-    draw_rectangle_lines(rect.x, rect.y, rect.w, rect.h, if primary { 2.5 } else { 1.4 }, accent);
-    draw_rectangle(rect.x + 5.0, rect.y + 5.0, 3.0, rect.h - 10.0, accent);
-    text_center(label, rect, 19.0, if primary { WHITE } else { accent });
+    let cut=8.0;
+    draw_rectangle(rect.x,rect.y,rect.w,rect.h,fill);
+    draw_triangle(vec2(rect.x,rect.y),vec2(rect.x+cut,rect.y),vec2(rect.x,rect.y+cut),BG);
+    draw_triangle(vec2(rect.x+rect.w,rect.y+rect.h),vec2(rect.x+rect.w-cut,rect.y+rect.h),vec2(rect.x+rect.w,rect.y+rect.h-cut),BG);
+    draw_line(rect.x+cut,rect.y,rect.x+rect.w,rect.y,if primary {2.5}else{1.4},accent);
+    draw_line(rect.x+rect.w,rect.y,rect.x+rect.w,rect.y+rect.h-cut,if primary {2.5}else{1.4},accent);
+    draw_line(rect.x+rect.w,rect.y+rect.h-cut,rect.x+rect.w-cut,rect.y+rect.h,if primary {2.5}else{1.4},accent);
+    draw_line(rect.x+rect.w-cut,rect.y+rect.h,rect.x,rect.y+rect.h,if primary {2.5}else{1.4},accent);
+    draw_line(rect.x,rect.y+rect.h,rect.x,rect.y+cut,if primary {2.5}else{1.4},accent);
+    draw_line(rect.x,rect.y+cut,rect.x+cut,rect.y,if primary {2.5}else{1.4},accent);
+    draw_rectangle(rect.x+5.0,rect.y+5.0,3.0,rect.h-10.0,accent);
+    text_center(label,rect,19.0,if primary {WHITE}else{accent});
 }
 
 fn label(value: &str, x: f32, y: f32, size: f32, color: Color) {
