@@ -8,7 +8,7 @@ mod visual_style;
 use audio::SoundBank;
 use macroquad::prelude::*;
 use ui::{Action as UiAction, Modal, UiState};
-use visual_style::{BG, CYAN, GOLD, PINK, RED};
+use visual_style::{BG, CYAN, GOLD};
 
 #[derive(Clone, Copy)]
 struct Enemy {
@@ -282,6 +282,7 @@ impl Game {
         }
 
         let mut event = GameEvent::None;
+        let mut burst_events: Vec<(Vec2, Color)> = Vec::new();
         for enemy in self.enemies.iter_mut().filter(|enemy| enemy.alive) {
             let delta = self.blade.p - enemy.p;
             let collision_distance = self.blade.radius + enemy.radius;
@@ -291,21 +292,24 @@ impl Game {
                 self.blade.velocity.x *= -1.05;
                 enemy.hp = enemy.hp.saturating_sub(1);
                 enemy.hit_flash = 1.0;
-                self.burst(enemy.p, CYAN);
+                burst_events.push((enemy.p, CYAN));
                 if enemy.hp == 0 {
                     enemy.alive = false;
                     self.kills += 1;
                     self.score += 100;
                     self.best_score = self.best_score.max(self.score);
-                    self.burst(enemy.p, GOLD);
-                    if self.kills >= self.total_enemies {
-                        self.screen = Screen::Won;
-                        return GameEvent::Win;
-                    }
+                    burst_events.push((enemy.p, GOLD));
                 }
                 event = GameEvent::Hit;
                 break;
             }
+        }
+        for (position, color) in burst_events {
+            self.burst(position, color);
+        }
+        if self.kills >= self.total_enemies {
+            self.screen = Screen::Won;
+            return GameEvent::Win;
         }
 
         if self.blade.p.x - self.blade.radius < self.shield_x + 20.0 && self.blade.velocity.x < 0.0 {
