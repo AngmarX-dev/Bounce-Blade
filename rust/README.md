@@ -11,7 +11,7 @@ The Rust UI recreates the HTML reference's screen hierarchy and control placemen
 - Main console: Xyra77 / Commander profile, XP bar, energy and crystal counters, shop entry, Dead Orbit challenge panel, task cards, Season 4 panel, Apex / Paragon command panel.
 - Main actions: Stage Select, Settings and Play.
 - Stage selection: 10 cards, with stages 1–5 selectable and 6–10 shown as locked, matching the reference.
-- Settings panel: master-volume slider and sound toggles.
+- Settings panel: master-volume slider and sound-effects toggle.
 - Confirmation, pause, victory and defeat dialogs, including their corresponding actions and result statistics.
 - In-game HUD: stage, score, lives and pause control.
 
