@@ -304,18 +304,61 @@ pub fn draw_hud(stage: u32, score: u32, lives: u8, width: f32) {
     draw_rectangle(width - 37.0, 29.0, 5.0, 22.0, WHITE);
 }
 
+fn draw_result_fireworks(elapsed: f32, won: bool) {
+    let w = screen_width();
+    let h = screen_height();
+    let flash = (1.0 - elapsed / 0.85).clamp(0.0, 1.0);
+    draw_rectangle(0.0, 0.0, w, h, Color::new(0.72, 0.90, 1.0, flash * 0.12));
+
+    let colors = if won {
+        [GOLD, CYAN, WHITE]
+    } else {
+        [RED, PINK, WHITE]
+    };
+    let centers = [
+        vec2(w * 0.32, h * 0.34),
+        vec2(w * 0.68, h * 0.30),
+        vec2(w * 0.50, h * 0.48),
+    ];
+    for (burst_index, center) in centers.iter().enumerate() {
+        let age = (elapsed - burst_index as f32 * 0.12).max(0.0);
+        let radius = 18.0 + age * 150.0;
+        let alpha = (1.0 - age / 0.82).clamp(0.0, 1.0);
+        let color = colors[burst_index];
+        draw_circle(center.x, center.y, (1.0 - age / 0.85).max(0.0) * 15.0, Color::new(color.r, color.g, color.b, alpha * 0.55));
+        draw_circle_lines(center.x, center.y, radius, 2.2 * alpha, Color::new(color.r, color.g, color.b, alpha));
+        for ray in 0..18 {
+            let angle = ray as f32 * std::f32::consts::TAU / 18.0 + burst_index as f32 * 0.17;
+            let inner = radius * 0.48;
+            let outer = radius + (ray % 3) as f32 * 7.0;
+            let from = *center + vec2(angle.cos(), angle.sin()) * inner;
+            let to = *center + vec2(angle.cos(), angle.sin()) * outer;
+            draw_line(from.x, from.y, to.x, to.y, if ray % 3 == 0 { 2.4 } else { 1.4 }, Color::new(color.r, color.g, color.b, alpha));
+            draw_circle(to.x, to.y, 2.0 + (ray % 3) as f32, Color::new(1.0, 1.0, 1.0, alpha));
+        }
+    }
+}
+
 pub fn draw_modal(modal: Modal, stage: u32, score: u32, kills: u32, best: u32, clear_time: f32, ui: &UiState) {
     if modal == Modal::None { return; }
     let is_result = matches!(modal, Modal::Victory | Modal::Defeat);
-    if is_result && ui.result_elapsed < 1.0 { return; }
     let w = screen_width();
     let h = screen_height();
+    if is_result {
+        // Hold the arena for two seconds, then play a short celebratory firework
+        // before revealing the result panel.
+        if ui.result_elapsed < 2.0 { return; }
+        if ui.result_elapsed < 2.85 {
+            draw_result_fireworks(ui.result_elapsed - 2.0, modal == Modal::Victory);
+            return;
+        }
+    }
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.005,0.012,0.025,0.82));
     let mw = (w * 0.78).min(760.0);
     let mh = match modal { Modal::StageSelect => 500.0, Modal::Settings => 430.0, Modal::Challenge => 420.0, Modal::Victory | Modal::Defeat => 470.0, _ => 360.0 };
     let x = (w-mw)*0.5;
     let target_y = (h-mh)*0.5;
-    let slide_progress = if is_result { ((ui.result_elapsed - 1.0) / 0.62).clamp(0.0, 1.0) } else { 1.0 };
+    let slide_progress = if is_result { ((ui.result_elapsed - 2.85) / 0.62).clamp(0.0, 1.0) } else { 1.0 };
     let eased_progress = 1.0 - (1.0 - slide_progress).powi(3);
     let y = target_y + (h - target_y + mh + 24.0) * (1.0 - eased_progress);
     let accent = if modal == Modal::Defeat { RED } else if modal == Modal::Victory { CYAN } else { CYAN };
@@ -446,7 +489,7 @@ pub fn click(ui: &mut UiState, point: Vec2, stage: u32) -> Action {
             if inside(x+mw*0.5-170.0,y+242.0,340.0,62.0) {ui.modal=Modal::None;return Action::Quit;}
         }
         Modal::Victory => {
-            if ui.result_elapsed < 1.62 { return Action::None; }
+            if ui.result_elapsed < 3.47 { return Action::None; }
             if inside(x+mw*0.5-175.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Restart;}
             if inside(x+mw*0.5+10.0,y+mh-82.0,165.0,65.0) {ui.modal=Modal::None;return Action::Next;}
         }
